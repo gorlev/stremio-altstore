@@ -164,7 +164,7 @@
       "caption": "Redesigned toast notifications with adaptive layouts and Liquid Glass styling on supported systems.",
       "tintColor": "7055D9",
       "date": "2026-11-23",
-      "notify": true,
+      "notify": false,
       "appID": "com.stremio.pal",
       "imageURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png"
     },
