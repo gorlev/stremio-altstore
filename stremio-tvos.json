@@ -29,6 +29,16 @@
       },
       "versions": [
         {
+          "version": "2.1.4",
+          "buildVersion": "29",
+          "date": "2026-12-07",
+          "localizedDescription": "Stremio 2.1.4 (build 29).",
+          "downloadURL": "https://dl.strem.io/apple/2.1.4b29/tvos/stremio_tvOS.ipa",
+          "size": 78033205,
+          "sha256": "5fd0bebcc9d150456b6907d3b540b1bb8fb92eee27980637ef216ae6276094ea",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.1.3",
           "buildVersion": "28",
           "date": "2026-11-23",
@@ -149,11 +159,11 @@
           "minOSVersion": "15.0"
         }
       ],
-      "version": "2.1.3",
-      "versionDate": "2026-11-23",
-      "versionDescription": "Features\n\n- Redesigned toast notifications with adaptive layouts and Liquid Glass styling on supported systems.\n- Added dismissible toast cards with swipe gestures and stacked notifications.\n- Added in-app notifications and modals with artwork and action buttons.\n\nFixes\n\n- Dialogs now appear one at a time, preventing announcements, profile selection, subtitle prompts and add-on confirmations from conflicting.\n- Preserved rounded-button styling on Mac, including Liquid Glass effects on supported versions and custom backgrounds on macOS 12.",
-      "downloadURL": "https://dl.strem.io/apple/2.1.3b28/tvos/stremio_tvOS.ipa",
-      "size": 78079871,
+      "version": "2.1.4",
+      "versionDate": "2026-12-07",
+      "versionDescription": "Stremio 2.1.4 (build 29).",
+      "downloadURL": "https://dl.strem.io/apple/2.1.4b29/tvos/stremio_tvOS.ipa",
+      "size": 78033205,
       "minOSVersion": "15.0"
     }
   ],
