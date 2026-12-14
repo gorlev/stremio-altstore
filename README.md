@@ -2,8 +2,8 @@
 
 [![Update source](https://github.com/gorlev/stremio-altstore/actions/workflows/update.yml/badge.svg)](https://github.com/gorlev/stremio-altstore/actions/workflows/update.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Stremio iOS versions](https://img.shields.io/badge/iOS-13%20versions-7055D9)](stremio-ios.json)
-[![Stremio tvOS versions](https://img.shields.io/badge/tvOS-13%20versions-7055D9)](stremio-tvos.json)
+[![Stremio iOS versions](https://img.shields.io/badge/iOS-12%20versions-7055D9)](stremio-ios.json)
+[![Stremio tvOS versions](https://img.shields.io/badge/tvOS-12%20versions-7055D9)](stremio-tvos.json)
 
 An unofficial AltStore-format source for Stremio on iOS, iPadOS and tvOS, usable by any signing app that reads the standard AltStore source format.
 
@@ -139,7 +139,6 @@ To run your own copy with its own URL and schedule:
 | 2.0.4 | 19 | 2026-07-10 | 72.7 MB | [IPA](https://dl.strem.io/apple/2.0.4b19/ios/stremio_iOS.ipa) |
 | 2.0.3 | 18 | 2026-07-09 | 72.7 MB | [IPA](https://dl.strem.io/apple/2.0.3b18/ios/stremio_iOS.ipa) |
 | 2.0.2 | 17 | 2026-06-19 | 74.4 MB | [IPA](https://dl.strem.io/apple/2.0.2b17/ios/stremio_iOS.ipa) |
-| 2.0.1 | 16 | 2026-06-16 | 74.1 MB | [IPA](https://dl.strem.io/apple/2.0.1b16/ios/stremio_iOS.ipa) |
 
 ### tvOS: `stremio-tvos.json`
 
@@ -159,7 +158,6 @@ To run your own copy with its own URL and schedule:
 | 2.0.3 | 18 | 2026-07-09 | 70.6 MB | [IPA](https://dl.strem.io/apple/2.0.3b18/tvos/stremio_tvOS.ipa) |
 | 2.0.2 | 17 | 2026-06-19 | 70.2 MB | [IPA](https://dl.strem.io/apple/2.0.2b17/tvos/stremio_tvOS.ipa) |
 | 2.0.1 | 16 | 2026-06-16 | 70.2 MB | [IPA](https://dl.strem.io/apple/2.0.1b16/tvos/stremio_tvOS.ipa) |
-| 2.0.1 | 15 | 2026-06-15 | 70.2 MB | [IPA](https://dl.strem.io/apple/2.0.1b15/tvos/stremio_tvOS.ipa) |
 
 <!-- END:AVAILABLE_VERSIONS -->
 

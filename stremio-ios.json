@@ -176,16 +176,6 @@
           "size": 78053554,
           "sha256": "1194ab49a3b0b502d7c7395630c10c4b7c66cbac5ee73abce0a509bccb65f64f",
           "minOSVersion": "13.0"
-        },
-        {
-          "version": "2.0.1",
-          "buildVersion": "16",
-          "date": "2026-06-16",
-          "localizedDescription": "Stremio 2.0.1 (build 16).",
-          "downloadURL": "https://dl.strem.io/apple/2.0.1b16/ios/stremio_iOS.ipa",
-          "size": 77732193,
-          "sha256": "5fb0a315a8987981afc255192f2390637ce482e91a534f0509297843af6b0f9c",
-          "minOSVersion": "13.0"
         }
       ],
       "version": "2.1.4",
