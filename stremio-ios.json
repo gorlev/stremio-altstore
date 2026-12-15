@@ -203,7 +203,7 @@
       "caption": "Added subtitle Auto Sync in the player to automatically align subtitle timing with the video.",
       "tintColor": "7055D9",
       "date": "2026-12-07",
-      "notify": true,
+      "notify": false,
       "appID": "com.stremio.pal",
       "imageURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png"
     },
