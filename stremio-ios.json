@@ -58,6 +58,16 @@
       },
       "versions": [
         {
+          "version": "2.1.5",
+          "buildVersion": "30",
+          "date": "2026-12-25",
+          "localizedDescription": "Stremio 2.1.5 (build 30).",
+          "downloadURL": "https://dl.strem.io/apple/2.1.5b30/ios/stremio_iOS.ipa",
+          "size": 91333907,
+          "sha256": "0c1a947d2d5f4c54b848d37aba486aba354525f470d486e13a9ea098b7b0d936",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "2.1.4",
           "buildVersion": "29",
           "date": "2026-12-07",
@@ -178,11 +188,11 @@
           "minOSVersion": "13.0"
         }
       ],
-      "version": "2.1.4",
-      "versionDate": "2026-12-07",
-      "versionDescription": "Features\n\n- Added subtitle Auto Sync in the player to automatically align subtitle timing with the video.\n- Added instant title suggestions and recent search history to Search.\n- Redesigned the Downloads page with updated filters, cards, progress controls, and Liquid Glass styling on supported systems.\n- Added a configurable Profile Lock timeout setting for master profiles.\n- Updated iOS add-on discovery to use the shared community add-on catalog.",
-      "downloadURL": "https://dl.strem.io/apple/2.1.4b29/ios/stremio_iOS.ipa",
-      "size": 88270094,
+      "version": "2.1.5",
+      "versionDate": "2026-12-25",
+      "versionDescription": "Stremio 2.1.5 (build 30).",
+      "downloadURL": "https://dl.strem.io/apple/2.1.5b30/ios/stremio_iOS.ipa",
+      "size": 91333907,
       "minOSVersion": "15.0",
       "screenshotURLs": [
         "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/6a/ee/19/6aee194d-7b33-aaab-b3bf-64b9773e6120/login.png/1242x2688ss.jpg",
