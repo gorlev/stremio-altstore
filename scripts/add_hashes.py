@@ -10,8 +10,9 @@ A hash can only be computed by reading the full IPA (~72 MB), so this runs
 as a *budgeted* backfill, completely decoupled from stremio-updater.py:
 
   * It only ever ADDS a `sha256` field to versions that don't have one.
-  * The updater refreshes version metadata in place, so it never strips a
-    hash this script wrote — the two are safe to run in either order.
+  * The updater refreshes version metadata in place and drops a hash only
+    when the file's size changed, i.e. when the hash no longer describes it.
+    This script then recomputes it, normally later in the same workflow run.
   * Each run downloads at most `--budget` IPAs (newest first), so the set
     of existing versions gets hashed over a few runs instead of one heavy
     pass, and thereafter only brand-new versions need a download.

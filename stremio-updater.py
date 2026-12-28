@@ -261,13 +261,37 @@ def get_or_create_app(source: dict, name: str, bundle_id: str, tint: str) -> dic
     return app
 
 
+def version_key(v: dict) -> tuple:
+    """Numeric sort key. Compared as text, "2.0.10" lands below "2.0.9" and a
+    client that takes the first entry would offer the older build."""
+    parts = [int(c) if c.isdigit() else -1 for c in str(v.get("version", "")).split(".")]
+    try:
+        build = int(v.get("buildVersion", 0))
+    except (TypeError, ValueError):
+        build = 0
+    return (parts, build)
+
+
 def merge_version(app: dict, version: str, build: int, meta: dict, info: Optional[dict]) -> bool:
     """If the same version exists, refresh its metadata; otherwise append it. Returns True if anything changed."""
     for v in app["versions"]:
         if v.get("version") == version and v.get("buildVersion") == str(build):
             changed = False
+            if v.get("downloadURL") != meta["url"]:
+                # prune_dead.py pointed this entry at the release mirror after
+                # the CDN dropped it, and the CDN is serving it again. Go back
+                # only if it looks like the same file; otherwise the size and
+                # hash recorded here still describe the mirrored copy.
+                if v.get("size") != meta["size"]:
+                    return False
+                v["downloadURL"] = meta["url"]
+                changed = True
             if v.get("size") != meta["size"]:
                 v["size"] = meta["size"]
+                # A different size is a different file, so the hash is wrong.
+                # Correcting only the size would also hide it from
+                # `add_hashes.py --reverify`, which compares sizes.
+                v.pop("sha256", None)
                 changed = True
             if meta.get("date") and v.get("date") != meta["date"]:
                 v["date"] = meta["date"]
@@ -277,7 +301,11 @@ def merge_version(app: dict, version: str, build: int, meta: dict, info: Optiona
                 changed = True
             return changed
 
-    min_os = (info or {}).get("MinimumOSVersion") or "13.0"
+    # If the IPA could not be read, the previous build is the best guess. A
+    # fixed default would invite devices the new build does not support.
+    newest = max(app.get("versions", []), key=version_key, default={})
+    min_os = ((info or {}).get("MinimumOSVersion")
+              or newest.get("minOSVersion") or "13.0")
     new_v = {
         "version": version,
         "buildVersion": str(build),
@@ -288,10 +316,7 @@ def merge_version(app: dict, version: str, build: int, meta: dict, info: Optiona
         "minOSVersion": min_os,
     }
     app.setdefault("versions", []).append(new_v)
-    app["versions"].sort(
-        key=lambda v: (v.get("version", ""), int(v.get("buildVersion", "0"))),
-        reverse=True,
-    )
+    app["versions"].sort(key=version_key, reverse=True)
     return True
 
 

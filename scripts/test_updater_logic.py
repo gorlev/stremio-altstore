@@ -107,6 +107,14 @@ class MergeVersion(unittest.TestCase):
         updater.merge_version(app, "2.0.6", 21, META, None)
         self.assertEqual(app["versions"][0]["minOSVersion"], "13.0")
 
+    def test_unreadable_plist_inherits_min_os_from_the_newest_version(self):
+        app = make_app()
+        updater.merge_version(app, "2.0.8", 23, META, {"MinimumOSVersion": "13.0"})
+        updater.merge_version(app, "2.0.10", 25, META, {"MinimumOSVersion": "15.0"})
+        updater.merge_version(app, "2.0.11", 26, META, None)
+        self.assertEqual(app["versions"][0]["version"], "2.0.11")
+        self.assertEqual(app["versions"][0]["minOSVersion"], "15.0")
+
     def test_uses_the_real_min_os_when_the_plist_was_read(self):
         app = make_app()
         updater.merge_version(app, "2.0.6", 21, META, {"MinimumOSVersion": "15.0"})
@@ -131,8 +139,19 @@ class MergeVersion(unittest.TestCase):
         app = make_app()
         updater.merge_version(app, "2.0.6", 21, META, None)
         app["versions"][0]["sha256"] = "a" * 64
-        updater.merge_version(app, "2.0.6", 21, {**META, "size": 42_000_000}, None)
+        updater.merge_version(app, "2.0.6", 21, {**META, "date": "2026-07-23"},
+                              {"MinimumOSVersion": "15.0"})
         self.assertEqual(app["versions"][0]["sha256"], "a" * 64)
+
+    def test_a_replaced_file_loses_its_stale_sha256(self):
+        # Keeping it would make verifying clients refuse the new file, and the
+        # corrected size would hide the mismatch from the weekly re-check.
+        app = make_app()
+        updater.merge_version(app, "2.0.6", 21, META, None)
+        app["versions"][0]["sha256"] = "a" * 64
+        updater.merge_version(app, "2.0.6", 21, {**META, "size": 42_000_000}, None)
+        self.assertEqual(app["versions"][0]["size"], 42_000_000)
+        self.assertNotIn("sha256", app["versions"][0])
 
     def test_refreshing_a_version_keeps_its_release_notes(self):
         # Same for captured changelogs: upstream drops them from its rolling
@@ -150,6 +169,29 @@ class MergeVersion(unittest.TestCase):
         order = [(v["version"], v["buildVersion"]) for v in app["versions"]]
         self.assertEqual(order[0], ("2.0.6", "21"))
         self.assertEqual(order[-1], ("2.0.0", "11"))
+
+    def test_two_digit_parts_sort_as_numbers(self):
+        # As text "2.0.10" < "2.0.9", which would offer the older build first.
+        app = make_app()
+        for ver, build in (("2.0.9", 40), ("2.0.10", 41), ("2.9.0", 50), ("2.10.0", 51)):
+            updater.merge_version(app, ver, build, META, None)
+        self.assertEqual([v["version"] for v in app["versions"]],
+                         ["2.10.0", "2.9.0", "2.0.10", "2.0.9"])
+
+    def test_a_mirrored_version_returns_to_the_cdn_for_the_same_file(self):
+        app = make_app()
+        updater.merge_version(app, "2.0.6", 21, META, None)
+        app["versions"][0]["downloadURL"] = "https://github.com/x"
+        self.assertTrue(updater.merge_version(app, "2.0.6", 21, META, None))
+        self.assertEqual(app["versions"][0]["downloadURL"], META["url"])
+
+    def test_a_mirrored_version_ignores_a_different_file_on_the_cdn(self):
+        app = make_app()
+        updater.merge_version(app, "2.0.6", 21, META, None)
+        app["versions"][0]["downloadURL"] = "https://github.com/x"
+        before = dict(app["versions"][0])
+        self.assertFalse(updater.merge_version(app, "2.0.6", 21, {**META, "size": 1}, None))
+        self.assertEqual(app["versions"][0], before)
 
 
 class ScanReach(unittest.TestCase):
