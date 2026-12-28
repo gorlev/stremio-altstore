@@ -11,52 +11,14 @@ Stremio's official source at [`dl.strem.io/apple/altstore/source.json`](https://
 
 ## Table of contents
 
-- [Background](#background)
-- [Compatible signing apps](#compatible-signing-apps)
 - [Quick start](#quick-start)
-- [Self-hosting](#self-hosting)
+- [Compatible signing apps](#compatible-signing-apps)
 - [Available versions](#available-versions)
-- [Release mirror](#release-mirror)
-- [Automation](#automation)
-- [Manual updates](#manual-updates)
-- [Repository layout](#repository-layout)
-- [Design notes](#design-notes)
+- [How builds are checked](#how-builds-are-checked)
 - [Limitations](#limitations)
+- [Background](#background)
 - [Contributing](#contributing)
 - [License and attribution](#license-and-attribution)
-
-## Background
-
-Since June 2026, Stremio distributes its iOS builds through Apple's App Store Connect marketplace format. That format packages IPAs as encrypted variant chunks, ships a `manifest.json` metadata file, and grants the decryption key only to AltStore PAL. Signing apps such as Feather, ESign, Scarlet and Sideloadly cannot read it, so importing the official source yields "no apps", "invalid format" or "failed to download".
-
-The plain IPA files remain publicly available on the same CDN:
-
-```
-https://dl.strem.io/apple/{X.Y.Z}b{buildN}/{ios|tvos}/stremio_{Platform}.ipa
-```
-
-This repository discovers those IPAs and writes them into standard AltStore-format JSON sources.
-
-Related discussions:
-
-- [Stremio #2384: Publish Stremio iOS on AltStore as an official source](https://github.com/Stremio/stremio-bugs/issues/2384)
-- [Stremio blog: Sideloadable IPA release](https://blog.stremio.com/stremio-fully-featured-sideloadable-ipa-release-for-ios-ipados-apple-tv-tvos/)
-- [@blksmr/altstore-stremio: the original unofficial source](https://github.com/blksmr/altstore-stremio)
-
-## Compatible signing apps
-
-Any app that accepts a source URL pointing to an `apps.json`-style document will work. Known-compatible apps:
-
-| App | Type |
-|---|---|
-| [Feather](https://github.com/claration/Feather) | Open-source on-device signer |
-| [AltStore Classic](https://altstore.io) | Desktop-paired signer, requires AltServer |
-| [AltStore PAL](https://altstore.io) | EU alternative marketplace |
-| [ESign](https://github.com/jakepoz/esign) | On-device signer |
-| [Scarlet](https://usescarlet.com) | On-device IPA installer |
-| [Sideloadly](https://sideloadly.io) | Desktop sideloader with source support |
-
-If a signing app fails to parse these sources, please open an issue with the error message.
 
 ## Quick start
 
@@ -103,19 +65,20 @@ https://raw.githubusercontent.com/gorlev/stremio-altstore/main/stremio-tvos.json
 
 Some signing apps require a `Content-Type: application/json` header. GitHub Pages always sends it, raw URLs occasionally do not, so the `gorlev.github.io` URLs are preferred.
 
-## Self-hosting
+## Compatible signing apps
 
-To run your own copy with its own URL and schedule:
+Any app that accepts a source URL pointing to an `apps.json`-style document will work. Known-compatible apps:
 
-1. Fork this repository.
-2. Enable Pages under **Settings > Pages > Source: Deploy from a branch > Branch: `main` / `(root)`**. The sources become available at `https://<username>.github.io/stremio-altstore/stremio-{ios,tvos}.json`.
-3. Point `sourceURL` at your fork:
-   ```bash
-   python3 stremio-updater.py \
-     --source-url-ios  "https://<username>.github.io/stremio-altstore/stremio-ios.json" \
-     --source-url-tvos "https://<username>.github.io/stremio-altstore/stremio-tvos.json"
-   ```
-4. Commit the change. The bundled GitHub Actions workflow keeps the fork updated every six hours.
+| App | Type |
+|---|---|
+| [Feather](https://github.com/claration/Feather) | Open-source on-device signer |
+| [AltStore Classic](https://altstore.io) | Desktop-paired signer, requires AltServer |
+| [AltStore PAL](https://altstore.io) | EU alternative marketplace |
+| [ESign](https://github.com/jakepoz/esign) | On-device signer |
+| [Scarlet](https://usescarlet.com) | On-device IPA installer |
+| [Sideloadly](https://sideloadly.io) | Desktop sideloader with source support |
+
+If a signing app fails to parse these sources, please open an issue with the error message.
 
 ## Available versions
 
@@ -161,198 +124,48 @@ To run your own copy with its own URL and schedule:
 
 <!-- END:AVAILABLE_VERSIONS -->
 
-The tables above are generated from the JSON sources by `scripts/render_readme.py` on every update. Do not edit them by hand.
+These tables are generated from the JSON sources on every update.
 
-Every entry is verified against the IPA's `Info.plist`, fetched with HTTP Range requests (under 5 KB per IPA). Bundle identifiers, version strings and `MinimumOSVersion` values are read directly from the IPAs.
+## How builds are checked
 
-## Release mirror
+- **Stremio's own files.** Every IPA is downloaded unmodified from Stremio's CDN. Nothing here is built, repackaged or re-signed.
+- **Read from the IPA.** Bundle identifier, version and minimum OS are read from each IPA's own `Info.plist`.
+- **Integrity hashes.** Each version gets a `sha256`, normally in the same run that finds it, so signing apps that support hashes can verify the download.
+- **A second copy.** Listed builds are also kept in this repository's [Releases](https://github.com/gorlev/stremio-altstore/releases), with Stremio's go-ahead. If an older build disappears from the CDN, the source switches to that copy once its hash has been verified.
+- **Checked before publishing.** The source is updated every six hours, and an update that fails the tests or the safety checks is not published.
 
-Every build listed in the sources is also mirrored to this repository's [Releases](https://github.com/gorlev/stremio-altstore/releases), one release per version and build:
-
-```
-v2.1.3b28
-├── stremio_iOS.ipa      unmodified upstream IPA
-├── stremio_tvOS.ipa     unmodified upstream IPA
-└── SHA256SUMS.txt       the same hashes the JSON sources publish
-```
-
-The IPAs are Stremio's own files, byte for byte. Nothing here is built, repackaged or re-signed, and the mirror exists with Stremio's go-ahead. The sources keep pointing at `dl.strem.io`, so ordinary installs still come from upstream and the traffic stays on their CDN. Only a build the CDN has dropped is downloaded from here.
-
-The mirror addresses a different problem: a URL on someone else's CDN is the one part of this source that can disappear without warning. Builds do get pulled, and the previous answer was to drop the version and strand whoever was running it. Now the weekly audit downloads the mirrored copy, checks it against the recorded `sha256`, and points the entry at the release, so it stays installable from the signing app. If the CDN later serves the same file again, the updater points the entry back when its scan covers that build.
-
-Verify any download against the manifest in its release:
+To verify a file downloaded from Releases, run this next to `SHA256SUMS.txt`:
 
 ```bash
-shasum -a 256 -c SHA256SUMS.txt
+shasum -a 256 --ignore-missing -c SHA256SUMS.txt
 ```
 
-These are the same `sha256` values the JSON sources carry, so a signing app that checks integrity accepts either copy.
-
-Two rules keep the mirror trustworthy:
-
-- A build is mirrored only after the source has recorded its `sha256`, so `add_hashes.py` always runs first. Publishing bytes the source cannot vouch for would make the mirror less trustworthy than the CDN it mirrors.
-- The hash is recomputed from the bytes as they download, and a mismatch aborts that release instead of filling it. A mismatch means upstream replaced the file at the same URL, which is what the weekly audit's `add_hashes.py --reverify` repairs.
-
-`.github/workflows/mirror.yml` runs after each successful updater run and mirrors a couple of releases at a time (roughly 170 MB each), so the backlog drains over a few runs and every new build is mirrored in the cycle it appears. A build that exists for only one platform gets one IPA, and its release says so. Trimming a version out of the JSON does not delete its release.
-
-To mirror manually (requires an authenticated `gh` CLI):
-
-```bash
-make mirror                      # next couple of builds
-make mirror DRY=1                # show the plan, download nothing
-make mirror VERSION=2.1.3b28     # one specific build
-python3 scripts/mirror_release.py --check   # coverage report
-```
-
-## Automation
-
-`.github/workflows/update.yml` runs `stremio-updater.py` every six hours, discovers new Stremio versions, updates the JSON files and commits the result. With Pages enabled, new versions reach signing apps within minutes.
-
-To enable the workflow: **Actions > Update Stremio source > Enable workflow**. To run it on demand: **Actions > Update Stremio source > Run workflow**.
-
-### Publish gate
-
-Each run starts with the test suite (`python3 -m unittest discover -s scripts -p 'test_*.py'`, under a second, no network). It covers the parts whose failure would be silent rather than loud: the ZIP/plist parser that reads `minOSVersion` from a remote IPA, the safety rails on the script that deletes versions, the version-discovery logic that once missed a release for five consecutive runs, and the publish gate itself.
-
-Nothing is pushed before `scripts/validate_source.py` passes. Five scripts write to these JSON files and whatever lands here reaches users within minutes, so the gate checks more than well-formed JSON:
-
-- every `downloadURL` must be HTTPS on Stremio's own CDN, or the exact release-mirror URL of that same version, build and platform with a `sha256` recorded, because a sideloading source must never send people elsewhere for an unsigned IPA
-- bundle identifiers must be unique within a source
-- `sourceURL` must name its own file
-- no app may be published with zero versions
-- sizes, dates and `sha256` values must be plausible
-
-A failure fails the job and publishes nothing. `scripts/test_validate_source.py` corrupts a known-good source one field at a time to prove the gate still fires.
-
-### Per-run steps
-
-- **Release notes.** `scripts/fetch_release_notes.py` copies each build's changelog from Stremio's own AltStore source. That source carries only the newest couple of builds, so this runs on the same cadence to catch each changelog before it rolls out of the window, and never drops one it has already captured. Builds released before this existed keep a generated placeholder unless an Internet Archive capture of the same upstream URL still holds the changelog; the weekly audit mines those to fill gaps and never overwrites a captured note.
-- **Legacy field mirroring.** The AltStore format has two generations: modern clients read each app's `versions` array, while AltStore Classic and several forks read flat `version`, `versionDescription` and `downloadURL` fields on the app itself. `scripts/sync_legacy_fields.py` keeps both in step so older clients show the real changelog instead of a fallback string. The publish gate rejects a mirror that disagrees with the newest version, since old and new clients installing different builds from one entry is worse than shipping no legacy fields.
-- **Liveness proof.** The install page asks GitHub when this workflow last succeeded and displays it, for example "Checked 2 hours ago". If the automation stalls, the indicator turns amber and then red instead of reassuring people about an unmaintained source.
-- **News feed.** Signing apps render a source's `news` array in-app, so `scripts/build_news.py` turns each captured changelog into an item linking back to the app entry. The newest release is announced immediately, even before Stremio publishes its changelog, and its caption is filled in when that arrives. Only the newest release may request a push notification, and only while it is genuinely fresh, so publishing or rebuilding the feed never fires a burst of notifications. Identifiers are derived from the release alone, so a client notifies at most once. The publish gate enforces both rules.
-- **Integrity hashes.** `scripts/add_hashes.py` computes the `sha256` of a few IPAs per run, newest first and budget-limited so it never risks the job's time limit, until every version carries a hash that signing apps can verify against.
-- **README tables.** Regenerated from the JSON.
-
-### Weekly audit
-
-The updater only looks for new builds, so `.github/workflows/audit.yml` runs weekly to catch the rest:
-
-- **Dead downloads.** `scripts/prune_dead.py` sends a HEAD request to every listed IPA. A pulled build is pointed at its [release mirror](#release-mirror) copy if the hash matches, and removed otherwise, so nobody is left tapping a link that 404s. It is deliberately cautious: only 404 and 410 count, never a timeout or 5xx; each result is re-checked; and it prunes nothing if the newest version is missing or if many die at once, since that pattern indicates a CDN change rather than individual pulls. Dropping an app with no working versions left is a human decision.
-- **Retention.** `scripts/trim_versions.py` keeps the version list from growing without bound. It retains the newest dozen builds and never drops a build that is the last option for a given `minOSVersion` or the last of a release line, so housekeeping cannot strand a device on an older OS. Nothing is trimmed on the current list; the policy matters as it grows.
-- **Screenshots.** `scripts/fetch_screenshots.py` copies the App Store screenshots from Stremio's own source so entries show a gallery rather than a bare name and icon. Upstream publishes only iPhone and iPad shots, so the tvOS source is left without any instead of showing phone screenshots for a TV app.
-- **Metadata drift.** `scripts/verify_bundle_ids.py` reads each IPA's real `Info.plist` and compares the bundle identifier, version, build and `MinimumOSVersion` against what the JSON claims. It corrects `minOSVersion` in place, since the IPA is the authority and the field only advertises compatibility. A mismatched bundle identifier, version or build defines the entry's identity, so those are reported for a human instead.
-
-Anything requiring a decision opens a single deduplicated GitHub issue, which closes itself after a clean audit.
-
-### CDN canary
-
-`scripts/check_cdn.py` runs on the six-hour schedule. The updater exits successfully whether it finds new versions or none, so a changed URL scheme, an outage or a pulled build would otherwise be invisible. The canary sends a HEAD request to the newest known IPA for each platform, retries before believing a failure, and opens a deduplicated GitHub issue if the source may be serving dead downloads. The issue closes itself once the check passes, so an old alert never blocks a new one.
-
-## Manual updates
-
-```bash
-git clone https://github.com/gorlev/stremio-altstore.git
-cd stremio-altstore
-
-# Optional virtual environment
-python3 -m venv .venv && source .venv/bin/activate
-
-# Dry run: report what would change, write nothing
-python3 stremio-updater.py --dry-run --verbose
-
-# Real update
-python3 stremio-updater.py
-
-# Parse Info.plist for unknown IPAs to verify bundle identifiers (slower)
-python3 stremio-updater.py --info-plist
-
-# One platform only
-python3 stremio-updater.py --platform ios
-python3 stremio-updater.py --platform tvos
-
-# Update sourceURL fields
-python3 stremio-updater.py \
-  --source-url-ios  "https://<username>.github.io/stremio-altstore/stremio-ios.json" \
-  --source-url-tvos "https://<username>.github.io/stremio-altstore/stremio-tvos.json"
-
-git add stremio-ios.json stremio-tvos.json
-git commit -m "chore: update Stremio source"
-git push
-```
-
-Shorter aliases:
-
-```bash
-make help         # list all targets
-make dry-run      # dry run
-make update       # real update
-make verify       # update with Info.plist verification
-make set-urls     # set sourceURL fields interactively
-```
-
-## Repository layout
-
-```
-stremio-altstore/
-├── stremio-ios.json            iOS / iPadOS source
-├── stremio-tvos.json           tvOS source
-├── stremio-updater.py          CDN scanner and JSON updater
-├── ipa_plist.py                shared HTTP-Range IPA Info.plist parser
-├── install.html                one-tap install landing page (GitHub Pages)
-├── Makefile                    shortcut commands
-├── README.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, LICENSE
-├── .github/
-│   ├── dependabot.yml          keeps the workflow actions current
-│   ├── workflows/
-│   │   ├── update.yml          auto-update every 6 hours, plus CDN canary
-│   │   ├── audit.yml           weekly dead-IPA prune and metadata verify
-│   │   └── mirror.yml          mirrors each build into a GitHub Release
-│   └── ISSUE_TEMPLATE/
-└── scripts/
-    ├── verify_bundle_ids.py    standalone IPA Info.plist verifier
-    ├── render_readme.py        regenerates the version tables above
-    ├── add_hashes.py           backfills sha256 integrity hashes (budgeted)
-    ├── mirror_release.py       mirrors IPAs into GitHub Releases (budgeted)
-    ├── check_cdn.py            CDN health canary
-    ├── prune_dead.py           repoints or removes versions whose IPA returns 404
-    ├── trim_versions.py        retention policy for the version list
-    ├── fetch_release_notes.py  captures each release's changelog
-    ├── fetch_screenshots.py    captures App Store screenshots (weekly)
-    ├── build_news.py           turns changelogs into the in-app news feed
-    ├── sync_legacy_fields.py   mirrors newest build for older AltStore clients
-    ├── validate_source.py      publish gate
-    ├── test_ipa_plist.py       ZIP/plist parser, against real archives
-    ├── test_check_cdn.py       canary retries before raising an alarm
-    ├── test_prune_dead.py      safety rails on the deleting script
-    ├── test_updater_logic.py   version discovery and merge invariants
-    ├── test_mirror_release.py  what gets mirrored, and what must not
-    ├── test_derived_data.py    README render, legacy mirror, notes, hashes
-    └── test_validate_source.py proves the publish gate fires
-```
-
-## Design notes
-
-### Why two JSON files
-
-Stremio ships the same bundle identifier, `com.stremio.pal`, on iOS and tvOS. Most signing apps reject two apps with the same `bundleIdentifier` inside one source, so the platforms are split:
-
-- `stremio-ios.json` covers iPhone and iPad (`com.stremio.pal`, `com.stremio.ios`)
-- `stremio-tvos.json` covers Apple TV (`com.stremio.pal`, `com.stremio.ios`)
-
-Both can be added to the same signing app; the relevant one appears per device type.
-
-### How the updater works
-
-1. `scan_cdn` probes `dl.strem.io/apple/{semver}b{build}/{ios|tvos}/...` URLs in parallel with a 16-worker `ThreadPoolExecutor`, covering the last known build plus a buffer range.
-2. `get_main_app_info_plist` fetches only the relevant chunks of the IPA with HTTP Range requests (ZIP EOCD, central directory, compressed `Info.plist`) and parses the binary or XML plist with `plistlib`. Typical transfer is under 5 KB per IPA. Framework and appex `Info.plist` entries are filtered out, keeping the main app.
-3. `process_platform` adds discovered versions to the JSON or refreshes the metadata of existing ones, keeping versions sorted by version and build, descending.
+The full pipeline is described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), including how to host your own copy.
 
 ## Limitations
 
 - **Unofficial.** Stremio does not support this source and can change IPA URLs or shut down the CDN at any time.
 - **Signature expiry.** Builds signed with a free Apple ID expire after 7 days; a paid developer account lasts 1 year. Re-signing happens through your signing app.
 - **Missing features.** Per Stremio's blog, some features such as Apple Login and Handoff do not work in sideloaded builds: "these features cannot be available within sideloadable apps".
-- **CDN dependency.** If Stremio changes its `dl.strem.io` infrastructure, this repository breaks. Run `stremio-updater.py --dry-run` periodically to check.
+- **CDN dependency.** If Stremio changes its `dl.strem.io` infrastructure, this repository breaks. Builds already mirrored in Releases remain downloadable.
+
+## Background
+
+Since June 2026, Stremio distributes its iOS builds through Apple's App Store Connect marketplace format. That format packages IPAs as encrypted variant chunks, ships a `manifest.json` metadata file, and grants the decryption key only to AltStore PAL. Signing apps such as Feather, ESign, Scarlet and Sideloadly cannot read it, so importing the official source yields "no apps", "invalid format" or "failed to download".
+
+The plain IPA files remain publicly available on the same CDN:
+
+```
+https://dl.strem.io/apple/{X.Y.Z}b{buildN}/{ios|tvos}/stremio_{Platform}.ipa
+```
+
+This repository discovers those IPAs and writes them into standard AltStore-format JSON sources.
+
+Related discussions:
+
+- [Stremio #2384: Publish Stremio iOS on AltStore as an official source](https://github.com/Stremio/stremio-bugs/issues/2384)
+- [Stremio blog: Sideloadable IPA release](https://blog.stremio.com/stremio-fully-featured-sideloadable-ipa-release-for-ios-ipados-apple-tv-tvos/)
+- [@blksmr/altstore-stremio: the original unofficial source](https://github.com/blksmr/altstore-stremio)
 
 ## Contributing
 
@@ -367,7 +180,7 @@ For security issues, see [SECURITY.md](SECURITY.md).
 
 ## License and attribution
 
-Licensed under the [MIT License](LICENSE).
+The code in this repository is available under the [MIT License](LICENSE). That license does not cover Stremio itself: the IPA files, logo and name belong to their respective owners.
 
 - Stremio is a trademark of SmartCode OOD. This repository is not affiliated with, endorsed by or sponsored by Stremio or SmartCode OOD.
 - AltStore and the source format are defined by [AltStore](https://altstore.io).
