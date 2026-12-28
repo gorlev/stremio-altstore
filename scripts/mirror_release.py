@@ -74,6 +74,9 @@ SOURCES = {"stremio-ios.json": "iOS", "stremio-tvos.json": "tvOS"}
 DEFAULT_BUDGET = 2
 USER_AGENT = "stremio-altstore/mirror_release/1.0"
 CHECKSUM_FILE = "SHA256SUMS.txt"
+# The one repository whose releases a source may point at. Fixed rather than
+# read from the environment: the publish gate uses it as an allowlist.
+MIRROR_REPO = "gorlev/stremio-altstore"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 UPSTREAM_NOTE = (
@@ -90,6 +93,13 @@ UPSTREAM_NOTE = (
 
 def tag_for(version: str, build: str) -> str:
     return f"v{version}b{build}"
+
+
+def mirror_url(fname: str, v: dict) -> str:
+    """Where the mirrored copy of this version lives. `fname` is its source file."""
+    tag = tag_for(v.get("version"), v.get("buildVersion"))
+    return (f"https://github.com/{MIRROR_REPO}/releases/download/{tag}/"
+            f"stremio_{SOURCES[fname]}.ipa")
 
 
 def _version_key(version: str, build: str) -> tuple:

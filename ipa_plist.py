@@ -24,6 +24,20 @@ class HttpResp(NamedTuple):
     body: Optional[bytes]
 
 
+class _KeepHead(urllib.request.HTTPRedirectHandler):
+    """Older Pythons turn a redirected HEAD into a GET. Release assets always
+    redirect, so a liveness check would download the whole IPA."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and req.get_method() == "HEAD":
+            new.method = "HEAD"
+        return new
+
+
+_opener = urllib.request.build_opener(_KeepHead)
+
+
 def http_request(url: str, *, method: str = "GET", headers: Optional[dict] = None,
                  timeout: int = 15) -> HttpResp:
     h = {"User-Agent": USER_AGENT}
@@ -31,7 +45,7 @@ def http_request(url: str, *, method: str = "GET", headers: Optional[dict] = Non
         h.update(headers)
     req = urllib.request.Request(url, headers=h, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _opener.open(req, timeout=timeout) as r:
             return HttpResp(r.status, dict(r.headers), r.read())
     except urllib.error.HTTPError as e:
         return HttpResp(e.code, dict(e.headers or {}), None)

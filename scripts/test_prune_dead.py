@@ -141,6 +141,74 @@ class HealthyAndMechanical(PruneCase):
         self.assertEqual(left, ["2.0.6"])
 
 
+class MirrorRescue(PruneCase):
+    """A pulled build keeps working if the mirror has the very same bytes."""
+
+    SHA = "a" * 64
+    MIRROR = "https://github.com/gorlev/stremio-altstore/releases/download/v2.0.0b11/stremio_iOS.ipa"
+
+    def setUp(self):
+        super().setUp()
+        self._hash = prune_dead._hash_url
+        self.hash_result = {"ok": True, "sha256": self.SHA, "bytes": 1}
+        prune_dead._hash_url = lambda u: self.hash_result
+        dead = {**version("2.0.0", "11", url("2.0.0b11")), "sha256": self.SHA}
+        self.doc = source([app("Stremio", "com.stremio.pal",
+                               [version("2.0.6", "21", url("2.0.6b21")), dead])])
+        self.write(self.doc)
+
+    def tearDown(self):
+        prune_dead._hash_url = self._hash
+        super().tearDown()
+
+    def urls(self) -> list[str]:
+        return [v["downloadURL"] for v in self.read()["apps"][0]["versions"]]
+
+    def test_verified_copy_replaces_the_dead_url(self):
+        self.serve({"/2.0.0b11/": 404})
+        rc, out = self.run_prune("--apply")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.urls(), [url("2.0.6b21"), self.MIRROR])
+
+    def test_report_mode_does_not_repoint(self):
+        self.serve({"/2.0.0b11/": 404})
+        rc, out = self.run_prune()
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(self.read(), self.doc)
+
+    def test_missing_copy_is_pruned(self):
+        self.serve({"/2.0.0b11/": 404, "github.com": 404})
+        self.run_prune("--apply")
+        self.assertEqual(self.urls(), [url("2.0.6b21")])
+
+    def test_wrong_bytes_are_never_used(self):
+        self.serve({"/2.0.0b11/": 404})
+        self.hash_result = {"ok": True, "sha256": "b" * 64, "bytes": 1}
+        self.run_prune("--apply")
+        self.assertEqual(self.urls(), [url("2.0.6b21")])
+
+    def test_unreachable_mirror_leaves_the_entry_for_next_time(self):
+        self.serve({"/2.0.0b11/": 404, "github.com": 503})
+        rc, out = self.run_prune("--apply")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read(), self.doc)
+
+    def test_interrupted_mirror_download_leaves_the_entry(self):
+        self.serve({"/2.0.0b11/": 404})
+        self.hash_result = {"ok": False, "error": "timed out"}
+        self.run_prune("--apply")
+        self.assertEqual(self.read(), self.doc)
+
+    def test_last_build_of_an_app_is_rescued_too(self):
+        self.doc["apps"].append(app("Lite", "com.stremio.ios",
+                                    [self.doc["apps"][0]["versions"].pop()]))
+        self.write(self.doc)
+        self.serve({"/2.0.0b11/": 404})
+        rc, out = self.run_prune("--apply")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.read()["apps"][1]["versions"][0]["downloadURL"], self.MIRROR)
+
+
 class NeverPrunedWithoutProof(PruneCase):
     def test_timeout_is_never_treated_as_dead(self):
         # A network error must not delete a perfectly good release.

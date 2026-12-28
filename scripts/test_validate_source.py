@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 from validate_source import Report, validate_source  # noqa: E402
 
 GOOD = {
-    "name": "Stremio iOS (Unofficial AltStore Source)",
+    "name": "Stremio iOS",
     "identifier": "com.gorlev.stremio-ios",
     "sourceURL": "https://gorlev.github.io/stremio-altstore/stremio-ios.json",
     "iconURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png",
@@ -96,6 +96,26 @@ class Corruptions(unittest.TestCase):
         d = copy.deepcopy(GOOD)
         d["apps"][0]["versions"][0]["downloadURL"] = "https://evil.example.com/stremio.ipa"
         self.assert_rejected(d, "not allowed")
+
+    def mirrored(self, tag="v2.0.6b21", name="stremio_iOS.ipa", repo="gorlev/stremio-altstore"):
+        d = copy.deepcopy(GOOD)
+        d["apps"][0]["versions"][0]["downloadURL"] = (
+            f"https://github.com/{repo}/releases/download/{tag}/{name}")
+        return d
+
+    def test_own_mirror_copy_of_the_same_build_passes(self):
+        self.assertEqual(run(self.mirrored()).errors, [])
+
+    def test_any_other_github_url_is_rejected(self):
+        for kw in ({"repo": "evil/stremio-altstore"}, {"tag": "v2.0.5b20"},
+                   {"name": "stremio_tvOS.ipa"}):
+            with self.subTest(kw):
+                self.assert_rejected(self.mirrored(**kw), "not allowed")
+
+    def test_mirror_copy_without_a_hash_is_rejected(self):
+        d = self.mirrored()
+        del d["apps"][0]["versions"][0]["sha256"]
+        self.assert_rejected(d, "needs a sha256")
 
     def test_download_url_plain_http(self):
         d = copy.deepcopy(GOOD)

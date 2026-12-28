@@ -55,9 +55,11 @@ within minutes, so `scripts/validate_source.py` runs as a gate before every
 commit in CI. A failure fails the job and nothing is published. It refuses, among
 other things:
 
-- any `downloadURL` that is not **https on `dl.strem.io`** — a sideloading source
+- any `downloadURL` that is not **https on `dl.strem.io`**, or the exact URL of the
+  same version, build and platform in this repository's own releases with a
+  `sha256` recorded (used once the CDN has dropped a build) — a sideloading source
   that sends people to an arbitrary host for an unsigned IPA is the worst thing
-  this repo could ship, so the host is an allowlist rather than a convention;
+  this repo could ship, so this is an allowlist rather than a convention;
 - a malformed `sha256`, an implausible file size, or a duplicate bundle
   identifier;
 - an app published with no versions, or legacy fields describing a different

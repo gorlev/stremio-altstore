@@ -86,7 +86,8 @@ def _app_table(app: dict) -> str:
         date = v.get("date", "?")
         size = _mb(v.get("size"))
         url = v.get("downloadURL", "")
-        download = f"[IPA]({url})" if url else "n/a"
+        label = "IPA (mirror)" if url.startswith("https://github.com/") else "IPA"
+        download = f"[{label}]({url})" if url else "n/a"
         rows.append(f"| {version} | {build} | {date} | {size} | {download} |")
     return "\n".join(rows)
 

@@ -1789,11 +1789,11 @@
       var el = document.getElementById(id);
       if (el) el.textContent = text;
     }
-    // Only ever link to the CDN the gate allows. Assigning a href via the DOM
+    // Only ever link to the CDN or release mirror the gate allows. Assigning a href via the DOM
     // executes nothing by itself, but a javascript: URL would still run on a
     // click, so the scheme is checked rather than assumed.
     function safeIpaURL(url) {
-      return (typeof url === "string" && /^https:\/\/dl\.strem\.io\//.test(url)) ? url : null;
+      return (typeof url === "string" && /^https:\/\/(dl\.strem\.io|github\.com\/gorlev\/stremio-altstore\/releases\/download)\//.test(url)) ? url : null;
     }
     function bindCopy(el, getText, labelKey) {
       el.addEventListener("click", function () {

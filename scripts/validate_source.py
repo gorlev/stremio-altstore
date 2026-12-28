@@ -17,7 +17,8 @@ ones that would actually break a signing app or mislead a user.
   * Identity — no duplicate bundle identifiers in one source, no duplicate
     version+build inside an app, and sourceURL pointing at this very file
     (a swapped pair would make one platform serve the other's apps).
-  * Safety — every downloadURL must be https and on the expected CDN host.
+  * Safety — every downloadURL must be https and on the expected CDN host,
+    or be this exact build's copy in our own release mirror, with a hash.
     A source that sends people to an arbitrary host to download an
     unsigned IPA is the worst thing this repo could ship.
   * Sanity — plausible sizes and dates, well-formed sha256 hashes; catches
@@ -46,9 +47,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+from mirror_release import SOURCES as MIRRORED_SOURCES, mirror_url  # noqa: E402
+
 SOURCES = ["stremio-ios.json", "stremio-tvos.json"]
 
-# IPAs must come from Stremio's own CDN. Anything else in a sideloading
+# IPAs must come from Stremio's own CDN, or from this repo's mirror of a build
+# the CDN has dropped (matched as a full URL, never as a host). Anything else in a sideloading
 # source means users would be downloading an unsigned app from somewhere
 # nobody vetted.
 ALLOWED_IPA_HOSTS = {"dl.strem.io"}
@@ -117,7 +122,7 @@ def _check_url(rep: Report, where: str, url: object, *, field: str,
                          f"(expected one of {sorted(hosts)})")
 
 
-def validate_version(rep: Report, where: str, v: object) -> None:
+def validate_version(rep: Report, where: str, v: object, fname: str = "") -> None:
     if not isinstance(v, dict):
         rep.error(where, "version entry is not an object")
         return
@@ -142,7 +147,13 @@ def validate_version(rep: Report, where: str, v: object) -> None:
         except ValueError:
             rep.error(where, f"date {d!r} is not a real date")
 
-    _check_url(rep, where, v.get("downloadURL"), field="downloadURL", hosts=ALLOWED_IPA_HOSTS)
+    # github.com hosts anyone's files, so the mirror is allowed only as the one
+    # URL belonging to this version, build and platform.
+    mirrored = fname in MIRRORED_SOURCES and v.get("downloadURL") == mirror_url(fname, v)
+    if not mirrored:
+        _check_url(rep, where, v.get("downloadURL"), field="downloadURL", hosts=ALLOWED_IPA_HOSTS)
+    elif v.get("sha256") is None:
+        rep.error(where, "a mirrored downloadURL needs a sha256 to vouch for it")
 
     size = v.get("size")
     if not isinstance(size, int) or isinstance(size, bool):
@@ -174,7 +185,7 @@ def validate_version(rep: Report, where: str, v: object) -> None:
         rep.error(where, f"sha256 must be 64 lowercase hex chars, got {sha!r}")
 
 
-def validate_app(rep: Report, where: str, app: object) -> str | None:
+def validate_app(rep: Report, where: str, app: object, fname: str = "") -> str | None:
     if not isinstance(app, dict):
         rep.error(where, "app entry is not an object")
         return None
@@ -199,7 +210,7 @@ def validate_app(rep: Report, where: str, app: object) -> str | None:
     seen: dict[tuple, int] = {}
     for i, v in enumerate(versions):
         vwhere = f"{where} · version[{i}]"
-        validate_version(rep, vwhere, v)
+        validate_version(rep, vwhere, v, fname)
         if isinstance(v, dict):
             key = (str(v.get("version")), str(v.get("buildVersion")))
             if key in seen:
@@ -389,7 +400,7 @@ def validate_source(rep: Report, path: Path) -> None:
 
     bundles: dict[str, int] = {}
     for i, app in enumerate(apps):
-        bundle = validate_app(rep, f"{where} · apps[{i}]", app)
+        bundle = validate_app(rep, f"{where} · apps[{i}]", app, path.name)
         if bundle:
             if bundle in bundles:
                 # Most signing apps refuse a source that lists one bundle id twice —

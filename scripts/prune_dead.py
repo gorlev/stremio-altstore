@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-prune_dead.py — find (and optionally remove) versions whose IPA is gone
+prune_dead.py — repoint or remove versions whose IPA is gone from the CDN
 
 When Stremio pulls an old build from the CDN, our JSON keeps pointing at it
 and users just get "failed to download". This script HEAD-checks every listed
 downloadURL and separates the two kinds of problem:
 
-  * Mechanical — an old build was pulled while the app still has other
-    working versions. Safe to remove automatically.
+  * Mechanical — an old build was pulled. If our release mirror holds a copy
+    whose sha256 matches the recorded one, the entry is pointed there and
+    stays installable. Without such a copy it is removed, provided the app
+    still has other working versions.
   * Judgement — every version of an app is gone, or something looks
     CDN-wide. Removing a whole app (or reacting to an outage) is a product
     decision, so these are only flagged, never auto-applied.
@@ -23,15 +25,16 @@ deliberately conservative:
     CDN-wide signal, not an individual pull.
   * If more than --max-prune versions look dead at once, nothing is pruned.
   * An app is never left with zero versions, and an app is never deleted.
+  * If the mirror cannot be reached, the entry is left for the next run.
 
 Usage:
     python3 scripts/prune_dead.py                 # report only (safe default)
-    python3 scripts/prune_dead.py --apply         # remove the safe cases
+    python3 scripts/prune_dead.py --apply         # repoint or remove the safe cases
     python3 scripts/prune_dead.py --max-prune 5   # raise the safety cap
     python3 scripts/prune_dead.py --retries 3
 
 Exit codes:
-    0 — everything healthy, or the dead entries were pruned cleanly
+    0 — everything healthy, or the dead entries were repointed/pruned cleanly
     1 — dead entries found in report mode (nothing written)
     2 — needs a human: an app has no live versions left, the newest version
         is gone, or the safety cap was exceeded. Any safe prunes still ran.
@@ -46,7 +49,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "scripts"))
+from add_hashes import _has_valid_hash, _hash_url  # noqa: E402
 from ipa_plist import http_request  # noqa: E402  (shared HTTP helper)
+from mirror_release import mirror_url  # noqa: E402
 
 SOURCES = ["stremio-ios.json", "stremio-tvos.json"]
 DEFAULT_MAX_PRUNE = 3
@@ -81,11 +87,32 @@ def _probe(url: str, retries: int) -> tuple[str, object]:
     return ("dead" if last in GONE_STATUSES else "unknown", last)
 
 
+def _mirror_state(fname: str, v: dict, retries: int) -> str:
+    """"ok", "none" or "unknown": can the mirror stand in for this version?
+
+    Downloads the copy in full. The entry is about to send people to it, and
+    only its bytes can prove it is the build the source has been vouching for.
+    """
+    url = mirror_url(fname, v)
+    if not _has_valid_hash(v) or v.get("downloadURL") == url:
+        return "none"
+    state, _ = _probe(url, retries)
+    if state != "live":
+        return "none" if state == "dead" else "unknown"
+    res = _hash_url(url)
+    if not res["ok"]:
+        return "unknown"
+    if res["sha256"] != v["sha256"]:
+        print(f"[WARN] Mirror copy does not match the recorded sha256, not using it — {url}")
+        return "none"
+    return "ok"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--apply", action="store_true",
-                    help="Remove the safe dead versions (default: report only)")
+                    help="Repoint or remove the safe dead versions (default: report only)")
     ap.add_argument("--max-prune", type=int, default=DEFAULT_MAX_PRUNE,
                     help=f"Prune nothing if more than N look dead (default: {DEFAULT_MAX_PRUNE})")
     ap.add_argument("--retries", type=int, default=DEFAULT_RETRIES,
@@ -146,6 +173,15 @@ def main() -> int:
         print("Pruning nothing — a mass 404 usually means the CDN layout changed.")
         return 2
 
+    # ---- rescue what the mirror still holds ----------------------------
+    rescued, deferred, gone = [], [], []
+    for rec in dead:
+        state = _mirror_state(rec["file"], rec["version"], args.retries)
+        {"ok": rescued, "unknown": deferred, "none": gone}[state].append(rec)
+    for rec in deferred:
+        print(f"[WARN] Mirror unreachable, left untouched — {rec['file']}: {rec['label']}")
+    dead = gone
+
     # ---- split into mechanical vs judgement ----------------------------
     dead_ids = {id(r["version"]) for r in dead}
     prunable, orphaned = [], []
@@ -163,6 +199,8 @@ def main() -> int:
         print("case Stremio restores the build.")
 
     if not args.apply:
+        for rec in rescued:
+            print(f"Can be pointed at the mirror (re-run with --apply) — {rec['file']}: {rec['label']}")
         if prunable:
             print("\nDead versions that can be pruned (re-run with --apply):")
             for rec in prunable:
@@ -171,6 +209,10 @@ def main() -> int:
 
     # ---- apply ---------------------------------------------------------
     changed: set[str] = set()
+    for rec in rescued:
+        rec["version"]["downloadURL"] = mirror_url(rec["file"], rec["version"])
+        changed.add(rec["file"])
+        print(f"[MIRROR] {rec['file']}: {rec['label']} now downloads from the release mirror")
     for rec in prunable:
         app, v = rec["app"], rec["version"]
         app["versions"] = [x for x in app["versions"] if x is not v]
@@ -184,7 +226,7 @@ def main() -> int:
         )
         print(f"[WRITE] {fname} updated")
 
-    print(f"[DONE] Pruned {len(prunable)} dead version(s).")
+    print(f"[DONE] Repointed {len(rescued)} and pruned {len(prunable)} dead version(s).")
     return 2 if orphaned else 0
 
 
