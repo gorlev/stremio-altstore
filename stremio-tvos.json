@@ -147,16 +147,6 @@
           "size": 73561363,
           "sha256": "ee96a753e9f3777234d2d649d53d5db891f36397b413cb66a5832ebb8fd6b90c",
           "minOSVersion": "15.0"
-        },
-        {
-          "version": "2.0.1",
-          "buildVersion": "16",
-          "date": "2026-06-16",
-          "localizedDescription": "Stremio tvOS 2.0.1 (build 16).",
-          "downloadURL": "https://dl.strem.io/apple/2.0.1b16/tvos/stremio_tvOS.ipa",
-          "size": 73561004,
-          "sha256": "265178217d7b2a34fa59558380260eb53a71a0e937aa9b2f6b0ae8ffbf96458c",
-          "minOSVersion": "15.0"
         }
       ],
       "version": "2.1.5",
