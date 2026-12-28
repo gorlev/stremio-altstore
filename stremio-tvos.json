@@ -1,5 +1,5 @@
 {
-  "name": "Stremio tvOS (Unofficial AltStore Source)",
+  "name": "Stremio tvOS",
   "identifier": "community.stremio.tvos",
   "subtitle": "Freedom to stream — unofficial AltStore-compatible source for Apple TV.",
   "description": "An unofficial AltStore source for Stremio on Apple TV (tvOS), compatible with any signing app that consumes the standard AltStore source format (Feather, AltStore Classic, ESign, Scarlet, Sideloadly, and others). NOTE: Stremio uses the same bundle identifier (com.stremio.pal) on both iOS and tvOS; most signing apps do not allow two apps with the same bundle ID in one source, so tvOS is published as a separate JSON file. For iOS / iPadOS add the separate source: stremio-ios.json. Stremio's official source uses Apple's encrypted App Store Connect marketplace manifest format and cannot be parsed by most signing apps; this source points to plain tvOS IPA artifacts publicly available on the dl.strem.io CDN.",
@@ -158,6 +158,16 @@
     }
   ],
   "news": [
+    {
+      "title": "Stremio 2.1.5",
+      "identifier": "com-stremio-pal-2-1-5-b30-apple-tv",
+      "caption": "New version available. Release notes will appear once Stremio publishes them.",
+      "tintColor": "7055D9",
+      "date": "2026-12-25",
+      "notify": true,
+      "appID": "com.stremio.pal",
+      "imageURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png"
+    },
     {
       "title": "Stremio 2.1.4",
       "identifier": "com-stremio-pal-2-1-4-b29-apple-tv",

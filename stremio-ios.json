@@ -1,8 +1,8 @@
 {
-  "name": "Stremio iOS (Unofficial AltStore Source)",
+  "name": "Stremio iOS",
   "identifier": "community.stremio.ios",
   "subtitle": "Freedom to stream — unofficial AltStore-compatible source for iOS / iPadOS.",
-  "description": "An unofficial AltStore source for Stremio iOS / iPadOS, compatible with any signing app that consumes the standard AltStore source format (Feather, AltStore Classic, AltStore PAL, ESign, Scarlet, Sideloadly, and others). Stremio's official source at dl.strem.io/apple/altstore/source.json cannot be parsed by most signing apps because it uses Apple's encrypted App Store Connect marketplace manifest format; this source points to plain IPA artifacts publicly available on the dl.strem.io CDN. Includes two packages: Stremio PAL (full-featured, com.stremio.pal) and Stremio Lite (legacy, com.stremio.ios). For Apple TV (tvOS) add the separate source: stremio-tvos.json. This is an unofficial community port, not supported by Stremio.",
+  "description": "An unofficial AltStore source for Stremio iOS / iPadOS, compatible with any signing app that consumes the standard AltStore source format (Feather, AltStore Classic, AltStore PAL, ESign, Scarlet, Sideloadly, and others). Stremio's official source at dl.strem.io/apple/altstore/source.json cannot be parsed by most signing apps because it uses Apple's encrypted App Store Connect marketplace manifest format; this source points to plain IPA artifacts publicly available on the dl.strem.io CDN. Includes the full-featured Stremio build (com.stremio.pal). For Apple TV (tvOS) add the separate source: stremio-tvos.json. This is an unofficial community port, not supported by Stremio.",
   "iconURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png",
   "headerURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png",
   "website": "https://www.stremio.com",
@@ -197,6 +197,16 @@
     }
   ],
   "news": [
+    {
+      "title": "Stremio 2.1.5",
+      "identifier": "com-stremio-pal-2-1-5-b30-iphone-ipad",
+      "caption": "New version available. Release notes will appear once Stremio publishes them.",
+      "tintColor": "7055D9",
+      "date": "2026-12-25",
+      "notify": true,
+      "appID": "com.stremio.pal",
+      "imageURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png"
+    },
     {
       "title": "Stremio 2.1.4",
       "identifier": "com-stremio-pal-2-1-4-b29-iphone-ipad",

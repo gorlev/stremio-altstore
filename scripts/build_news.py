@@ -18,8 +18,12 @@ Two things drive the design, both about not being obnoxious:
     — is allowed to notify. A backfill of ten historical releases must not
     fire ten notifications at somebody who just added the source.
 
-Only releases with a real changelog get an item; "Stremio 2.0.4 (build 19)."
-is not news. Older releases predating changelog capture simply have none.
+The newest release gets its item at once, even before its changelog exists:
+Stremio tends to publish that a couple of days after the build, too late for
+the notification to be of much use. The caption says the notes are pending and
+is replaced when they arrive; the identifier stays, so nobody is notified
+twice. Older releases need a real changelog, as "Stremio 2.0.4 (build 19)." is
+not news.
 
 Usage:
     python3 scripts/build_news.py             # rewrite the news arrays
@@ -53,6 +57,7 @@ MAX_ITEMS = 12           # the feed is a highlight reel, not an archive
 # phone for it (including the first time this feed is published) is noise.
 NOTIFY_WINDOW_DAYS = 7
 MAX_CAPTION = 140
+PENDING_CAPTION = "New version available. Release notes will appear once Stremio publishes them."
 
 # What merge_version() writes when it has no real changelog to record.
 PLACEHOLDER_RE = re.compile(r"^\s*.+\s+\d+(\.\d+)*\s+\(build\s+\d+\)\.\s*$")
@@ -124,12 +129,11 @@ def _slug(text: str) -> str:
 
 def build_items(data: dict, platform_label: str, *, today: date) -> list[dict]:
     """News items for one source, newest first."""
-    candidates: list[tuple[tuple, dict, dict]] = []
-    for app in data.get("apps", []):
-        for v in app.get("versions", []):
-            if is_real_changelog(v.get("localizedDescription")):
-                candidates.append((_version_key(v), app, v))
+    candidates = [(_version_key(v), app, v)
+                  for app in data.get("apps", []) for v in app.get("versions", [])]
     candidates.sort(key=lambda c: c[0], reverse=True)
+    candidates = [c for i, c in enumerate(candidates)
+                  if i == 0 or is_real_changelog(c[2].get("localizedDescription"))]
 
     cutoff = today - timedelta(days=NOTIFY_WINDOW_DAYS)
     items: list[dict] = []
@@ -148,7 +152,9 @@ def build_items(data: dict, platform_label: str, *, today: date) -> list[dict]:
             # Stable: derived from the release and platform, nothing else.
             "identifier": _slug(f"{app.get('bundleIdentifier', 'app')}-{version}-b{build}-"
                                f"{platform_label}"),
-            "caption": caption_from(v["localizedDescription"]),
+            "caption": (caption_from(v["localizedDescription"])
+                        if is_real_changelog(v.get("localizedDescription"))
+                        else PENDING_CAPTION),
             "tintColor": TINT,
             "date": v.get("date"),
             "notify": notify,

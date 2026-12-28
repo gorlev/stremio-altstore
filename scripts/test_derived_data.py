@@ -209,7 +209,20 @@ class NewsFeed(unittest.TestCase):
         return build_news.build_items(self.src(versions), "iPhone & iPad",
                                       today=today or self.TODAY)
 
-    def test_only_releases_with_a_real_changelog_appear(self):
+    def test_newest_release_is_announced_before_its_changelog_exists(self):
+        older = version("2.0.5", "20", date="2026-07-20", localizedDescription="feat: old")
+        pending = self.build([version("2.0.6", "21", date="2026-07-29"), older])
+        self.assertEqual([i["title"] for i in pending], ["Stremio 2.0.6", "Stremio 2.0.5"])
+        self.assertEqual(pending[0]["caption"], build_news.PENDING_CAPTION)
+        self.assertEqual([i["notify"] for i in pending], [True, False])
+
+        # The notes replace the caption without becoming a second story.
+        noted = self.build([version("2.0.6", "21", date="2026-07-29",
+                                    localizedDescription="feat: new"), older])
+        self.assertEqual(noted[0]["caption"], "feat: new")
+        self.assertEqual(noted[0]["identifier"], pending[0]["identifier"])
+
+    def test_older_releases_need_a_real_changelog(self):
         items = self.build([
             version("2.0.6", "21", localizedDescription="feat: real thing"),
             version("2.0.5", "20"),  # placeholder
