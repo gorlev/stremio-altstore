@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-DISCLAIMER: Stremio is a trademark of SmartCode OOD. This repository is an
-unofficial, community-maintained mirror of publicly available IPA artifacts
-hosted on Stremio's own CDN (dl.strem.io). It is not affiliated with, endorsed
-by, or sponsored by Stremio or SmartCode OOD. All IPA files referenced by the
-JSON sources in this repository remain the property of their respective owners.
