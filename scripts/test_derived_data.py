@@ -100,6 +100,16 @@ class RenderReadme(unittest.TestCase):
         self.assertNotIn("stale content", out)
         self.assertIn("2.0.6", out)
 
+    def test_newest_build_shows_above_the_folded_table(self):
+        self.render(check=False)
+        above, folded = self.readme().split("<details>")
+        self.assertIn("Latest: **2.0.6** (build 21)", above)
+        self.assertNotIn("2.0.0", above)
+        self.assertIn("| 2.0.0 | 11 |", folded)
+        # GitHub renders the table only with blank lines around it.
+        self.assertIn("</summary>\n\n| Version", folded)
+        self.assertIn("|\n\n</details>", folded)
+
     def test_badge_count_is_synced(self):
         self.render(check=False)
         self.assertIn("iOS-2%20versions", self.readme())

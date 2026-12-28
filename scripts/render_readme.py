@@ -80,6 +80,8 @@ def _app_table(app: dict) -> str:
         "|---|---|---|---|---|",
     ]
     versions = sorted(app.get("versions", []), key=_version_key, reverse=True)
+    if not versions:
+        return "No versions listed."
     for v in versions:
         version = v.get("version", "?")
         build = v.get("buildVersion", "?")
@@ -89,7 +91,16 @@ def _app_table(app: dict) -> str:
         label = "IPA (mirror)" if url.startswith("https://github.com/") else "IPA"
         download = f"[{label}]({url})" if url else "n/a"
         rows.append(f"| {version} | {build} | {date} | {size} | {download} |")
-    return "\n".join(rows)
+    # Most readers want the newest build; the full table stays one tap away.
+    top = versions[0]
+    latest = (f"Latest: **{top.get('version', '?')}** (build {top.get('buildVersion', '?')}), "
+              f"{top.get('date', '?')}, {_mb(top.get('size'))}")
+    if top.get("downloadURL"):
+        latest += f" · [Download IPA]({top['downloadURL']})"
+    noun = "version" if len(versions) == 1 else "versions"
+    return "\n".join([latest, "", "<details>",
+                      f"<summary>All {len(versions)} {noun}</summary>", "",
+                      *rows, "", "</details>"])
 
 
 def _load(plat: dict) -> dict:

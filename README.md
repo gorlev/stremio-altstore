@@ -7,7 +7,7 @@
 
 An unofficial AltStore-format source for Stremio on iOS, iPadOS and tvOS, usable by any signing app that reads the standard AltStore source format.
 
-Stremio's official source at [`dl.strem.io/apple/altstore/source.json`](https://dl.strem.io/apple/altstore/source.json) uses Apple's encrypted App Store Connect manifest format, which most third-party signing apps cannot parse. This repository publishes standard AltStore JSON sources that point at Stremio's plain IPA artifacts on the same CDN.
+Most signing apps cannot read Stremio's official source. This one points them at the plain IPA files on Stremio's own CDN. See [Background](#background) for the details.
 
 ## Table of contents
 
@@ -34,15 +34,6 @@ Open the install page on your iPhone or iPad and select your app. The source ope
   </a>
 </p>
 
-Direct deep links (tap on-device, or paste into Safari):
-
-| Platform | AltStore | SideStore |
-|---|---|---|
-| iOS / iPadOS | [Open in AltStore](altstore://source?url=https://gorlev.github.io/stremio-altstore/stremio-ios.json) | [Open in SideStore](sidestore://source?url=https://gorlev.github.io/stremio-altstore/stremio-ios.json) |
-| tvOS | [Open in AltStore](altstore://source?url=https://gorlev.github.io/stremio-altstore/stremio-tvos.json) | [Open in SideStore](sidestore://source?url=https://gorlev.github.io/stremio-altstore/stremio-tvos.json) |
-
-GitHub strips `altstore://`-style links in this README, so the table links work only after being pasted into Safari. The button above routes through a landing page and works directly.
-
 ### Adding the URL manually
 
 Paste the URL into the **Sources** or **Repositories** section of any signing app:
@@ -54,17 +45,6 @@ Paste the URL into the **Sources** or **Repositories** section of any signing ap
 
 Stremio then appears in the app's source list. Pick a version and select **Get** to download and sign it.
 
-### Raw GitHub URLs
-
-`sourceURL` also works with `raw.githubusercontent.com`:
-
-```
-https://raw.githubusercontent.com/gorlev/stremio-altstore/main/stremio-ios.json
-https://raw.githubusercontent.com/gorlev/stremio-altstore/main/stremio-tvos.json
-```
-
-Some signing apps require a `Content-Type: application/json` header. GitHub Pages always sends it, raw URLs occasionally do not, so the `gorlev.github.io` URLs are preferred.
-
 ## Compatible signing apps
 
 Any app that accepts a source URL pointing to an `apps.json`-style document will work. Known-compatible apps:
@@ -72,9 +52,11 @@ Any app that accepts a source URL pointing to an `apps.json`-style document will
 | App | Type |
 |---|---|
 | [Feather](https://github.com/claration/Feather) | Open-source on-device signer |
+| [Preen](https://github.com/gorlev/Preen) | Open-source Mac app for iPhone, iPad and Apple TV, by the maintainer of this source |
 | [AltStore Classic](https://altstore.io) | Desktop-paired signer, requires AltServer |
+| [SideStore](https://sidestore.io) | On-device signer based on AltStore |
 | [AltStore PAL](https://altstore.io) | EU alternative marketplace |
-| [ESign](https://github.com/jakepoz/esign) | On-device signer |
+| ESign | On-device signer |
 | [Scarlet](https://usescarlet.com) | On-device IPA installer |
 | [Sideloadly](https://sideloadly.io) | Desktop sideloader with source support |
 
@@ -87,6 +69,11 @@ If a signing app fails to parse these sources, please open an issue with the err
 ### iOS / iPadOS: `stremio-ios.json`
 
 #### Stremio (PAL, full-featured): `com.stremio.pal`
+
+Latest: **2.1.5** (build 30), 2026-12-25, 87.1 MB · [Download IPA](https://dl.strem.io/apple/2.1.5b30/ios/stremio_iOS.ipa)
+
+<details>
+<summary>All 12 versions</summary>
 
 | Version | Build | Date | Size | Download |
 |---|---|---|---|---|
@@ -103,9 +90,16 @@ If a signing app fails to parse these sources, please open an issue with the err
 | 2.0.4 | 19 | 2026-07-10 | 72.7 MB | [IPA](https://dl.strem.io/apple/2.0.4b19/ios/stremio_iOS.ipa) |
 | 2.0.3 | 18 | 2026-07-09 | 72.7 MB | [IPA](https://dl.strem.io/apple/2.0.3b18/ios/stremio_iOS.ipa) |
 
+</details>
+
 ### tvOS: `stremio-tvos.json`
 
 #### Stremio (PAL, full-featured): `com.stremio.pal`
+
+Latest: **2.1.5** (build 30), 2026-12-25, 77.6 MB · [Download IPA](https://dl.strem.io/apple/2.1.5b30/tvos/stremio_tvOS.ipa)
+
+<details>
+<summary>All 12 versions</summary>
 
 | Version | Build | Date | Size | Download |
 |---|---|---|---|---|
@@ -121,6 +115,8 @@ If a signing app fails to parse these sources, please open an issue with the err
 | 2.0.5 | 20 | 2026-07-22 | 70.6 MB | [IPA](https://dl.strem.io/apple/2.0.5b20/tvos/stremio_tvOS.ipa) |
 | 2.0.3 | 18 | 2026-07-09 | 70.6 MB | [IPA](https://dl.strem.io/apple/2.0.3b18/tvos/stremio_tvOS.ipa) |
 | 2.0.2 | 17 | 2026-06-19 | 70.2 MB | [IPA](https://dl.strem.io/apple/2.0.2b17/tvos/stremio_tvOS.ipa) |
+
+</details>
 
 <!-- END:AVAILABLE_VERSIONS -->
 
@@ -151,30 +147,13 @@ The full pipeline is described in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), in
 
 ## Background
 
-Since June 2026, Stremio distributes its iOS builds through Apple's App Store Connect marketplace format. That format packages IPAs as encrypted variant chunks, ships a `manifest.json` metadata file, and grants the decryption key only to AltStore PAL. Signing apps such as Feather, ESign, Scarlet and Sideloadly cannot read it, so importing the official source yields "no apps", "invalid format" or "failed to download".
+Since June 2026, Stremio's [official source](https://dl.strem.io/apple/altstore/source.json) has used Apple's App Store Connect marketplace format, with encrypted packages that only AltStore PAL can open. In other signing apps it fails with "no apps", "invalid format" or "failed to download". The plain IPA files are still public on the same CDN, so this repository finds them and lists them in the standard AltStore format.
 
-The plain IPA files remain publicly available on the same CDN:
-
-```
-https://dl.strem.io/apple/{X.Y.Z}b{buildN}/{ios|tvos}/stremio_{Platform}.ipa
-```
-
-This repository discovers those IPAs and writes them into standard AltStore-format JSON sources.
-
-Related discussions:
-
-- [Stremio #2384: Publish Stremio iOS on AltStore as an official source](https://github.com/Stremio/stremio-bugs/issues/2384)
-- [Stremio blog: Sideloadable IPA release](https://blog.stremio.com/stremio-fully-featured-sideloadable-ipa-release-for-ios-ipados-apple-tv-tvos/)
-- [@blksmr/altstore-stremio: the original unofficial source](https://github.com/blksmr/altstore-stremio)
+Related: [Stremio issue #2384](https://github.com/Stremio/stremio-bugs/issues/2384) and [Stremio's sideloadable IPA announcement](https://blog.stremio.com/stremio-fully-featured-sideloadable-ipa-release-for-ios-ipados-apple-tv-tvos/).
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Particularly useful:
-
-- reporting versions the updater missed, as an issue or a pull request
-- bug fixes, especially parse errors and edge cases
-- documentation: translations, clarifications, examples
-- compatibility testing with other signing apps, including parse errors to fix
+Contributions are welcome, especially reports of missed versions and of signing apps that cannot read the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 For security issues, see [SECURITY.md](SECURITY.md).
 
@@ -185,4 +164,4 @@ The code in this repository is available under the [MIT License](LICENSE). That 
 - Stremio is a trademark of SmartCode OOD. This repository is not affiliated with, endorsed by or sponsored by Stremio or SmartCode OOD.
 - AltStore and the source format are defined by [AltStore](https://altstore.io).
 - Feather is an open-source project by [@claration](https://github.com/claration/Feather).
-- Original unofficial source inspiration: [@blksmr/altstore-stremio](https://github.com/blksmr/altstore-stremio).
+- Original unofficial source inspiration: `blksmr/altstore-stremio`, no longer online.
