@@ -64,6 +64,15 @@ enough about each build for someone to choose one.
 
 ### Changed
 
+- The newest build is announced in the news feed as soon as it is found, instead
+  of waiting for Stremio to publish its changelog; the caption follows later.
+- The sources are now named just "Stremio iOS" and "Stremio tvOS"; the subtitle
+  and description still say they are unofficial.
+- A build pulled from the CDN now stays installable: the weekly audit points its
+  entry at this repo's release mirror after checking the copy's `sha256`, and
+  removes it only when no such copy exists.
+- Alert issues close themselves once the check that opened them passes, and the
+  CDN canary retries before opening one. A stale alert used to block new ones.
 - The updater now always reads each IPA's `Info.plist`, so `minOSVersion` is the
   real value rather than a hardcoded default.
 - Version discovery derives candidates from the versions already listed and also
@@ -75,6 +84,14 @@ enough about each build for someone to choose one.
 
 ### Fixed
 
+- **Versions were sorted as text**, so 2.0.10 would have been listed below 2.0.9
+  and clients that take the first entry would have offered the older build.
+- A new build whose IPA could not be read was listed as supporting iOS 13.0; it
+  now inherits the previous build's minimum.
+- The iOS source description still advertised Stremio Lite, which is gone.
+- **A replaced IPA kept its old `sha256`.** The updater corrected the size but
+  left the hash, which made verifying clients refuse the download and hid the
+  mismatch from the weekly re-check. The hash is now dropped and recomputed.
 - **Releases were being missed.** Candidate versions came from a list written
   when 2.0.2 was current, so 2.0.6b21 shipped and five scheduled runs never even
   requested its URL. Reported via an issue.
@@ -96,7 +113,8 @@ enough about each build for someone to choose one.
 
 ### Security
 
-- Every `downloadURL` must be **https on `dl.strem.io`**, enforced by the publish
+- Every `downloadURL` must be **https on `dl.strem.io`**, or this repo's own
+  mirrored copy of that exact build, enforced by the publish
   gate as an allowlist rather than a convention: a sideloading source that sends
   people elsewhere for an unsigned IPA is the worst thing this repo could ship.
 - Release notes and screenshots are copied from a third party, so they are
