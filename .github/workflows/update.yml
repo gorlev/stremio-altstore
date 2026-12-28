@@ -185,13 +185,15 @@ jobs:
           cat canary.txt
 
       - name: Open an issue if the CDN looks broken
-        if: steps.canary.outputs.rc == '2'
+        # Not just rc 2: a crashed check is a blind spot, not a clean bill.
+        if: steps.canary.outputs.rc != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Deduplicate by title marker so a persistent outage doesn't spam issues.
-          EXISTING=$(gh issue list --state open --search 'in:title [CDN-HEALTH]' --json number --jq 'length')
-          if [ "$EXISTING" -gt 0 ]; then
+          EXISTING=$(gh issue list --state open --limit 100 --json number,title,author \
+            --jq '.[] | select(.author.is_bot and (.title | startswith("[CDN-HEALTH]"))) | .number')
+          if [ -n "$EXISTING" ]; then
             echo "An open [CDN-HEALTH] issue already exists — not opening a duplicate."
             exit 0
           fi
@@ -208,3 +210,16 @@ jobs:
           gh issue create \
             --title "[CDN-HEALTH] Stremio CDN check failed — source may be serving dead downloads" \
             --body-file body.md
+
+      - name: Close the alert once the CDN is healthy again
+        # An alert left open after recovery blocks the next one, because a new
+        # issue is only opened when none is. Matches our own alerts only.
+        if: steps.canary.outputs.rc == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --limit 100 --json number,title,author \
+            --jq '.[] | select(.author.is_bot and (.title | startswith("[CDN-HEALTH]"))) | .number' |
+          while read -r n; do
+            gh issue close "$n" --comment "The CDN check passes again, closing. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done

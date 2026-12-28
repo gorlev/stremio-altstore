@@ -43,7 +43,7 @@ jobs:
         # safety rails and the publish gate before trusting either.
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
-      - name: Prune versions whose IPA is gone
+      - name: Repoint or prune versions whose IPA is gone
         id: prune
         run: |
           set +e
@@ -124,7 +124,7 @@ jobs:
           git add stremio-ios.json stremio-tvos.json README.md
           DIFFSTAT=$(git diff --cached --stat stremio-ios.json stremio-tvos.json README.md | tail -1)
           git commit -m "chore: weekly source audit corrections" \
-                     -m "Removed versions returning 404 on dl.strem.io and/or corrected minOSVersion values that had drifted from the IPAs' own Info.plist." \
+                     -m "Pointed versions returning 404 on dl.strem.io at the release mirror, or removed them where no verified copy exists, and/or corrected minOSVersion values that had drifted from the IPAs' own Info.plist." \
                      -m "" \
                      -m "$DIFFSTAT"
           # Same rebase-and-retry as the updater, in case it pushed meanwhile.
@@ -165,13 +165,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open an issue if something needs a human
-        if: steps.prune.outputs.rc == '2' || steps.verify.outputs.rc != '0'
+        if: steps.prune.outputs.rc != '0' || steps.verify.outputs.rc != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Deduplicate by title marker so a standing problem doesn't spam issues.
-          EXISTING=$(gh issue list --state open --search 'in:title [SOURCE-AUDIT]' --json number --jq 'length')
-          if [ "$EXISTING" -gt 0 ]; then
+          EXISTING=$(gh issue list --state open --limit 100 --json number,title,author \
+            --jq '.[] | select(.author.is_bot and (.title | startswith("[SOURCE-AUDIT]"))) | .number')
+          if [ -n "$EXISTING" ]; then
             echo "An open [SOURCE-AUDIT] issue already exists — not opening a duplicate."
             exit 0
           fi
@@ -185,7 +186,8 @@ jobs:
             echo "  could not be read for the run to vouch for anything; a handful of unreadable"
             echo "  IPAs is only a warning and exits \`0\`, so this is not transient network noise."
             echo ""
-            echo "Dead versions that were safe to remove have already been pruned and pushed."
+            echo "Dead versions with a verified mirror copy now download from the release mirror;"
+            echo "others that were safe to remove have been pruned."
             echo ""
             echo "<details><summary>Prune output</summary>"
             echo ""
@@ -206,3 +208,16 @@ jobs:
           gh issue create \
             --title "[SOURCE-AUDIT] Dead IPAs or metadata drift need a decision" \
             --body-file body.md
+
+      - name: Close the alert once the audit is clean again
+        # An alert left open after recovery blocks the next one, because a new
+        # issue is only opened when none is. Matches our own alerts only.
+        if: steps.prune.outputs.rc == '0' && steps.verify.outputs.rc == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --limit 100 --json number,title,author \
+            --jq '.[] | select(.author.is_bot and (.title | startswith("[SOURCE-AUDIT]"))) | .number' |
+          while read -r n; do
+            gh issue close "$n" --comment "The weekly audit is clean again, closing. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          done

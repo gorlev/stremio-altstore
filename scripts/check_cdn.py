@@ -10,7 +10,7 @@ This canary makes that distinction observable.
 Two independent signals, derived only from the committed JSON sources:
 
   1. Reachability (CRITICAL): the newest known IPA for each platform must
-     still return HTTP 200. If it doesn't, either the CDN moved or the build
+     still return HTTP 200, within a few spaced-out tries. If it doesn't, either the CDN moved or the build
      was pulled — either way the source is likely serving a dead download.
 
   2. Freshness (WARNING): if the newest version is older than the staleness
@@ -34,6 +34,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -43,6 +44,21 @@ from ipa_plist import http_request  # noqa: E402  (reuse the shared HTTP helper)
 
 SOURCES = ["stremio-ios.json", "stremio-tvos.json"]
 DEFAULT_MAX_AGE_DAYS = 45
+# A single 504 once opened an outage issue for a CDN that was fine.
+ATTEMPTS = 3
+RETRY_DELAY = 15  # seconds
+
+
+def _head_status(url: str) -> int | None:
+    """HEAD the URL, trying again after a pause unless it answers 200."""
+    status = None
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            time.sleep(RETRY_DELAY)
+        status = http_request(url, method="HEAD", timeout=15).status
+        if status == 200:
+            break
+    return status
 
 
 def _newest(data: dict) -> dict | None:
@@ -99,8 +115,7 @@ def main() -> int:
 
         label = f"{v.get('version')} build {v.get('buildVersion')}"
         url = v.get("downloadURL", "")
-        resp = http_request(url, method="HEAD", timeout=15)
-        status = resp.status
+        status = _head_status(url)
         reach_ok = status == 200
         line = f"  {fname}: newest {label} → HTTP {status}"
 
