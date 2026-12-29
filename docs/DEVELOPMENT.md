@@ -177,6 +177,9 @@ stremio-altstore/
 ├── stremio-tvos.json           tvOS source
 ├── stremio-updater.py          CDN scanner and JSON updater
 ├── ipa_plist.py                shared HTTP-Range IPA Info.plist parser
+├── altstore-icon.png           button icons on the install page
+├── preen-icon.png
+├── index.html                  sends the site root to install.html
 ├── install.html                one-tap install landing page (GitHub Pages)
 ├── Makefile                    shortcut commands
 ├── README.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, LICENSE

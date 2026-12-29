@@ -161,7 +161,7 @@ chore: bump version to 1.1.0
 A: Stremio uses `com.stremio.pal` as the bundle ID on both iOS and tvOS. Most signing apps do not allow two apps with the same `bundleIdentifier` inside one source.
 
 **Q: Which signing apps are supported?**
-A: Any app that consumes the standard AltStore source format works — Feather, AltStore Classic, AltStore PAL, ESign, Scarlet, Sideloadly, and others. See the [README's compatible signing apps section](README.md#compatible-signing-apps).
+A: Any app that consumes the standard AltStore source format works — Feather, AltStore Classic, SideStore, ESign, Scarlet, Sideloadly, and others. See the [README's compatible signing apps section](README.md#compatible-signing-apps).
 
 **Q: A new Stremio version is out — why didn't the updater catch it?**
 A: Candidate versions are derived from the ones already listed (next patches, next minor, next major), combined with builds up to `BUILD_LOOKAHEAD` ahead of the highest known one, plus whatever Stremio's own source is currently advertising — that last part is what catches a build that jumps far ahead. A release should normally be picked up within six hours. If one is genuinely missed, please open an Issue: that has happened before and the fix was to widen discovery.

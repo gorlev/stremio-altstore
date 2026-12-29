@@ -29,7 +29,7 @@ enough about each build for someone to choose one.
   no client would accept.
 - **One-tap install page** (`install.html`, served from GitHub Pages) — no fork
   needed. Loads its data live from the JSON, so it is never out of date: latest
-  build per platform, full version history, `altstore://` / `sidestore://` deep
+  build per platform, full version history, one-tap deep
   links, and copyable source URLs.
 - **SHA-256 integrity hashes** on every version, computed by downloading each
   IPA in full, a few per run. `SECURITY.md` documents how to verify a download.
@@ -64,6 +64,12 @@ enough about each build for someone to choose one.
 
 ### Changed
 
+- The site root now opens the install page instead of a rendered README, and the
+  page gains a link preview and a Preen button, the only one for Apple TV.
+  SideStore and Feather users paste the source URL.
+- The install page offers a download when a tap on an app row opens nothing.
+- AltStore PAL is no longer listed as compatible: it installs only notarized
+  apps, not plain IPA files.
 - The newest build is announced in the news feed as soon as it is found, instead
   of waiting for Stremio to publish its changelog; the caption follows later.
 - The sources are now named just "Stremio iOS" and "Stremio tvOS"; the subtitle
@@ -84,6 +90,10 @@ enough about each build for someone to choose one.
 
 ### Fixed
 
+- Install page: release dates no longer show a day early west of Greenwich, and
+  Copy no longer reports success when the clipboard refused.
+- Install page: the text no longer says Stremio was never on the App Store, or
+  that this repository holds only metadata.
 - **Versions were sorted as text**, so 2.0.10 would have been listed below 2.0.9
   and clients that take the first entry would have offered the older build.
 - A new build whose IPA could not be read was listed as supporting iOS 13.0; it

@@ -26,11 +26,11 @@ No fork is required. The source is hosted and updated automatically every six ho
 
 ### One-tap install
 
-Open the install page on your iPhone or iPad and select your app. The source opens prefilled:
+Open the install page on your iPhone, iPad or Mac and select your app. The source opens prefilled:
 
 <p align="center">
   <a href="https://gorlev.github.io/stremio-altstore/install.html">
-    <img src="https://img.shields.io/badge/%E2%9E%95%20Add%20to%20AltStore%20%2F%20SideStore-one%20tap-7b5bf5?style=for-the-badge&logo=apple&logoColor=white" alt="Add to AltStore / SideStore" height="42" />
+    <img src="https://img.shields.io/badge/%E2%9E%95%20Add%20to%20AltStore%20%2F%20Preen-one%20tap-7b5bf5?style=for-the-badge&logo=apple&logoColor=white" alt="Add to AltStore / Preen" height="42" />
   </a>
 </p>
 
@@ -52,13 +52,14 @@ Any app that accepts a source URL pointing to an `apps.json`-style document will
 | App | Type |
 |---|---|
 | [Feather](https://github.com/claration/Feather) | Open-source on-device signer |
-| [Preen](https://github.com/gorlev/Preen) | Open-source Mac app for iPhone, iPad and Apple TV, by the maintainer of this source |
+| [Preen](https://github.com/gorlev/Preen) | Open-source signer for iPhone, iPad and Mac; the Mac app also installs to Apple TV. By the maintainer of this source |
 | [AltStore Classic](https://altstore.io) | Desktop-paired signer, requires AltServer |
 | [SideStore](https://sidestore.io) | On-device signer based on AltStore |
-| [AltStore PAL](https://altstore.io) | EU alternative marketplace |
 | ESign | On-device signer |
 | [Scarlet](https://usescarlet.com) | On-device IPA installer |
 | [Sideloadly](https://sideloadly.io) | Desktop sideloader with source support |
+
+AltStore PAL is not on this list: it installs only apps notarized by Apple, not plain IPA files.
 
 If a signing app fails to parse these sources, please open an issue with the error message.
 
@@ -162,6 +163,6 @@ For security issues, see [SECURITY.md](SECURITY.md).
 The code in this repository is available under the [MIT License](LICENSE). That license does not cover Stremio itself: the IPA files, logo and name belong to their respective owners.
 
 - Stremio is a trademark of SmartCode OOD. This repository is not affiliated with, endorsed by or sponsored by Stremio or SmartCode OOD.
-- AltStore and the source format are defined by [AltStore](https://altstore.io).
+- AltStore and the source format are defined by [AltStore](https://altstore.io). The AltStore icon on the install page belongs to AltStore and only marks its button.
 - Feather is an open-source project by [@claration](https://github.com/claration/Feather).
 - Original unofficial source inspiration: `blksmr/altstore-stremio`, no longer online.

@@ -74,7 +74,7 @@ body:
     id: signer
     attributes:
       label: Signing app
-      description: Feather, AltStore Classic, AltStore PAL, ESign, Scarlet, Sideloadly, etc.
+      description: Feather, AltStore Classic, SideStore, ESign, Scarlet, Sideloadly, etc.
       placeholder: "Feather 1.2.3 (or your signing app version)"
     validations:
       required: false

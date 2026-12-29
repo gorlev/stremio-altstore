@@ -4,7 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stremio — Unofficial AltStore Source</title>
-  <meta name="description" content="Sideload Stremio on iPhone, iPad and Apple TV. A community source for AltStore and SideStore, mirrored from Stremio's own servers every six hours." />
+  <meta name="description" content="Sideload Stremio on iPhone, iPad and Apple TV. A community source for AltStore and Preen, mirrored from Stremio's own servers every six hours." />
+  <link rel="canonical" href="https://gorlev.github.io/stremio-altstore/install.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gorlev.github.io/stremio-altstore/install.html" />
+  <meta property="og:title" content="Stremio — Unofficial AltStore Source" />
+  <meta property="og:description" content="Sideload Stremio on iPhone, iPad and Apple TV with AltStore, SideStore, Feather or Preen." />
+  <meta property="og:image" content="https://gorlev.github.io/stremio-altstore/stremio-icon-512.png" />
+  <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#0c0b11" />
   <!-- Stremio's own mark, taken unmodified from github.com/Stremio/stremio-brand
        (logos/SVG/stremio-logo-icon-only-fullcolor.svg). It identifies the app
@@ -162,13 +169,12 @@
     .freshness.stale { color: var(--fault); }
 
     /* ---------- the two platforms ---------- */
-    /* Not twin cards. iPhone is nearly every visitor, so it gets the panel,
-       the large version and the green action; Apple TV is a compact strip —
-       a different shape, not a scaled copy. */
+    /* One layout for both, so neither platform reads as an afterthought. */
     .panel {
       background: var(--surface); border-radius: var(--r);
       padding: var(--s6); min-width: 0;
     }
+    .panel + .panel { margin-top: var(--s4); }
     .panel-head {
       display: flex; align-items: baseline; justify-content: space-between;
       gap: var(--s3) var(--s5); flex-wrap: wrap;
@@ -209,20 +215,48 @@
     .copy:hover { background: rgba(255, 255, 255, 0.14); }
     .copy.done { background: var(--action); color: var(--action-ink); }
 
-    .acts { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s4); }
-    .act {
-      text-decoration: none; font-size: 15px; font-weight: 600;
-      padding: var(--s3) var(--s6); border-radius: var(--r-pill);
-      transition: background-color .15s, color .15s;
+    /* One row per app, like a store listing: the icon sits on the dark
+       surface, where its own colours don't fight the green. */
+    .apps {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s3); margin-top: var(--s4);
     }
+    .app {
+      display: flex; align-items: center; gap: var(--s4); min-width: 0;
+      padding: var(--s3); border-radius: var(--r);
+      background: var(--surface); color: var(--ink); text-decoration: none;
+      transition: background-color .15s;
+    }
+    .app:hover { background: var(--surface-hi); }
+    /* Each app's own icon, unmodified apart from its size. */
+    .app img { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; }
+    .app-text { flex: 1; min-width: 0; line-height: 1.35; }
+    .app-text b { display: block; font-size: 15px; font-weight: 600; }
+    .app-text small { font-size: 13px; color: var(--ink-3); }
     /* Green, because in Stremio green is the install-and-play colour. */
-    .act.primary { background: var(--action); color: var(--action-ink); }
-    .act.primary:hover { background: var(--action-hi); }
-    .act.secondary { background: var(--surface-hi); color: var(--ink); }
-    .act.secondary:hover { background: rgba(255, 255, 255, 0.14); }
-
+    .app-add {
+      flex: 0 0 auto; padding: var(--s1) var(--s4); border-radius: var(--r-pill);
+      background: var(--action); color: var(--action-ink);
+      font-size: 14px; font-weight: 700; transition: background-color .15s;
+    }
+    .app:hover .app-add { background: var(--action-hi); }
     .aside { margin: var(--s4) 0 0; font-size: 14px; color: var(--ink-3); max-width: 62ch; }
     .aside b { color: var(--ink-2); font-weight: 600; }
+    .aside + .aside { margin-top: var(--s2); }
+    .aside a { color: var(--ink); text-underline-offset: 3px; }
+    .aside a:hover { color: var(--accent-ink); }
+
+    /* The same line, once a tap on an app row opened nothing. */
+    .get.missed {
+      display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap;
+      padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--surface-hi);
+    }
+    .get.missed .sep, .get.missed a:not(.pick) { display: none; }
+    .get.missed a.pick {
+      padding: var(--s2) var(--s5); border-radius: var(--r-pill);
+      background: var(--action); color: var(--action-ink); font-weight: 700; text-decoration: none;
+    }
+    .get.missed a.pick:hover { background: var(--action-hi); }
 
     /* ---------- what's new ---------- */
     .notes { margin-top: var(--s5); max-width: 70ch; }
@@ -251,23 +285,6 @@
       max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
 
-    /* ---------- Apple TV strip ---------- */
-    .strip {
-      margin-top: var(--s4); padding: var(--s5) var(--s6);
-      background: var(--surface); border-radius: var(--r); min-width: 0;
-    }
-    .strip-top {
-      display: flex; align-items: baseline; gap: var(--s3) var(--s5); flex-wrap: wrap;
-    }
-    .strip-top h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
-    .strip-top .tv-ver { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .strip-top .tv-meta { font-size: 14px; color: var(--ink-3); }
-    .strip-top .count { margin-inline-start: auto; }
-    .strip .source { margin-top: var(--s4); }
-    .strip .acts { margin-top: var(--s3); }
-    .strip .act { font-size: 14px; padding: var(--s2) var(--s5); }
-    .strip .notes { margin-top: var(--s4); }
-
     /* ---------- releases ---------- */
     .releases { margin-top: var(--s9); }
     .releases > h2 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
@@ -277,7 +294,7 @@
     .vgroup h3 { margin: 0 0 var(--s3); font-size: 15px; font-weight: 600; color: var(--ink-2); }
     .vt-scroll {
       min-width: 0; max-width: 100%;
-      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
       background: var(--surface); border-radius: var(--r);
     }
     table.vt { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -306,7 +323,7 @@
     /* Rows whose build has a changelog expand to show it. */
     .vt tr.has-notes { cursor: pointer; }
     .vt tr.has-notes:hover td { background: rgba(255, 255, 255, 0.04); }
-    .vt tr.has-notes:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; }
+    .row-toggle { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
     .tri-row {
       display: inline-block; width: 0; height: 0;
       margin-inline-end: var(--s2); vertical-align: 1px;
@@ -336,9 +353,12 @@
     /* A filled pill on every one of a dozen rows reads as noise. The
        download is a quiet text link; the row's own hover carries it. */
     .vt a.dl {
+      /* A finger-sized target that leaves the row height alone. */
+      display: inline-block; padding: 14px 0; margin: -14px 0;
       color: var(--ink-2); text-decoration: none; font-weight: 500;
       transition: color .15s;
     }
+    .dl-short { display: none; }
     .vt a.dl:hover { color: var(--accent-ink); text-decoration: underline; }
     .sha {
       font-family: var(--mono); font-size: 13px; color: var(--ink-3);
@@ -453,7 +473,6 @@
     [dir="rtl"] .hero h1,
     [dir="rtl"] .releases > h2,
     [dir="rtl"] .panel-head h2,
-    [dir="rtl"] .strip-top h2,
     [dir="rtl"] .vnum,
     [dir="rtl"] .ident .name { letter-spacing: normal; }
     [dir="rtl"] .hero { max-width: 52ch; }
@@ -485,15 +504,9 @@
       .hero { padding: var(--s6) 0 var(--s7); }
       .hero .lead { font-size: 17px; }
       .panel { padding: var(--s5); }
-      .strip { padding: var(--s5); }
       .stand { gap: var(--s4) var(--s5); }
       .spec { gap: var(--s5); }
-      /* Two side-by-side buttons can't shrink below their label width
-         ("Add to AltStore" alone is ~255px), which overflowed the panel on
-         narrow screens. Stack them full-width instead. */
-      .acts { flex-direction: column; align-items: stretch; }
-      .act { text-align: center; }
-      .strip-top .count { margin-left: 0; }
+      .apps { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
       .releases { margin-top: var(--s8); }
       footer { margin-top: var(--s8); }
       /* Fit the release list on a phone with no horizontal scrolling at
@@ -507,6 +520,9 @@
          pushed the other columns past a 375px phone. Let this one cell wrap
          so the marker sits under its version instead. */
       .vt td.ver { white-space: normal; }
+      /* "Descargar IPA" and its like don't fit beside the other columns. */
+      .dl-long { display: none; }
+      .dl-short { display: inline; }
       .now { display: inline-block; margin: var(--s1) 0 0; }
     }
 
@@ -553,7 +569,7 @@
     <section class="hero">
       <h1 data-i18n="hero.h1">Stremio on your iPhone, iPad and Apple TV</h1>
       <p class="lead" data-i18n="hero.lead">Stremio builds these apps and serves them from its own
-         servers, but never lists them on the App Store. This source mirrors every
+         servers, but they aren't on the App Store right now. This source mirrors every
          build and re-checks it every six hours, so your signing app picks up a new
          release the day it ships.</p>
       <p class="freshness" id="freshness" data-i18n-title="fresh.title">
@@ -585,11 +601,21 @@
         </div>
       </div>
 
-      <div class="acts">
-        <a class="act primary" id="alt-ios" data-i18n="action.addAlt">Add to AltStore</a>
-        <a class="act secondary" id="side-ios" data-i18n="action.addSide">Add to SideStore</a>
+      <div class="apps">
+        <a class="app" id="alt-ios" data-i18n-label="action.addAlt" aria-label="Add to AltStore">
+          <img src="altstore-icon.png" alt="" width="44" height="44" />
+          <span class="app-text"><b>AltStore</b><small data-i18n="ios.h2">iPhone &amp; iPad</small></span>
+          <span class="app-add" data-i18n="action.add">Add</span>
+        </a>
+        <a class="app" id="preen-ios" data-i18n-label="action.addPreen" aria-label="Add to Preen">
+          <img src="preen-icon.png" alt="" width="44" height="44" />
+          <span class="app-text"><b>Preen</b><small data-i18n="app.preenOn">iPhone, iPad &amp; Mac</small></span>
+          <span class="app-add" data-i18n="action.add">Add</span>
+        </a>
       </div>
-      <p class="aside"><b data-i18n="aside.ios.lead">Using Feather, ESign or Scarlet?</b>
+      <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
+         <a href="https://altstore.io" data-app="altstore">AltStore</a><span class="sep"> · </span><a href="https://getpreen.app/" data-app="preen">Preen</a></p>
+      <p class="aside"><b data-i18n="aside.ios.lead">Using SideStore, Feather, ESign or Scarlet?</b>
          <span data-i18n="aside.ios.rest">Paste the URL above into the app's Sources screen.</span></p>
 
       <details class="notes" id="notes-ios" hidden>
@@ -598,30 +624,43 @@
       </details>
     </article>
 
-    <article class="strip" id="card-tvos">
-      <div class="strip-top">
+    <article class="panel" id="card-tvos">
+      <header class="panel-head">
         <h2 data-i18n="tvos.h2">Apple TV</h2>
-        <span class="tv-ver" id="latest-tvos">&mdash;</span>
-        <span class="tv-meta"><span data-i18n="tvos.buildWord">build</span> <span id="build-tvos">&mdash;</span></span>
-        <span class="tv-meta"><span id="date-tvos">&mdash;</span></span>
-        <span class="tv-meta"><span id="size-tvos">&mdash;</span></span>
         <span class="count" id="meta-tvos">&nbsp;</span>
+      </header>
+
+      <div class="stand">
+        <span class="vnum" id="latest-tvos">&mdash;</span>
+        <dl class="spec">
+          <div><dt data-i18n="spec.build">Build</dt><dd id="build-tvos">&mdash;</dd></div>
+          <div><dt data-i18n="spec.released">Released</dt><dd id="date-tvos">&mdash;</dd></div>
+          <div><dt data-i18n="spec.size">Size</dt><dd id="size-tvos">&mdash;</dd></div>
+        </dl>
       </div>
 
       <div class="source">
+        <p class="source-label" data-i18n="source.label">Source URL</p>
         <div class="urlrow">
           <div class="url" id="url-tvos"></div>
           <button class="copy" data-copy="url-tvos" data-i18n="action.copy">Copy</button>
         </div>
       </div>
 
-      <div class="acts">
-        <a class="act secondary" id="alt-tvos" data-i18n="action.addAlt">Add to AltStore</a>
-        <a class="act secondary" id="side-tvos" data-i18n="action.addSide">Add to SideStore</a>
+      <!-- Only Preen here: the AltStore and SideStore links would open the
+           phone's app, which cannot install a tvOS build. -->
+      <div class="apps">
+        <a class="app" id="preen-tvos" data-i18n-label="action.addPreen" aria-label="Add to Preen">
+          <img src="preen-icon.png" alt="" width="44" height="44" />
+          <span class="app-text"><b>Preen</b><small data-i18n="app.macToTv">From your Mac to Apple TV</small></span>
+          <span class="app-add" data-i18n="action.add">Add</span>
+        </a>
       </div>
-      <p class="aside"><b data-i18n="aside.tvos.lead">Setting this up on the TV itself?</b>
-         <span data-i18n="aside.tvos.rest">tvOS signing apps have no clipboard to paste into,
-         so type the URL in by hand.</span></p>
+      <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
+         <a href="https://getpreen.app/" data-app="preen">Preen</a></p>
+      <p class="aside"><b data-i18n="aside.mac.lead">Installing from a Mac?</b>
+         <span data-i18n="aside.mac.rest">Preen adds this source and installs Stremio on
+         your Apple TV over the network.</span></p>
 
       <details class="notes" id="notes-tvos" hidden>
         <summary><span class="tri"></span><span data-i18n="notes.summary">What's new in this build</span></summary>
@@ -642,8 +681,8 @@
     <footer>
       <p><span data-i18n="footer.cdn.before">A community project, not affiliated with Stremio.
          The IPAs are served by Stremio's public CDN at </span><code>dl.strem.io</code><span
-         data-i18n="footer.cdn.after">; this repository publishes only the metadata that
-         points at them.</span></p>
+         data-i18n="footer.cdn.after">; this repository publishes the metadata that
+         points at them and keeps backup copies in its Releases.</span></p>
       <p><span data-i18n="footer.resign">Apps signed with a free Apple ID stop opening after
          seven days, so you will need to re-sign.</span> <a
          href="https://github.com/gorlev/stremio-altstore" data-i18n="footer.link">Read the
@@ -696,12 +735,12 @@
     var STRINGS = {
           "en": {
                 "meta.title": "Stremio — Unofficial AltStore Source",
-                "meta.description": "Sideload Stremio on iPhone, iPad and Apple TV. A community source for AltStore and SideStore, mirrored from Stremio's own servers every six hours.",
+                "meta.description": "Sideload Stremio on iPhone, iPad and Apple TV. A community source for AltStore and Preen, mirrored from Stremio's own servers every six hours.",
                 "ident.kind": "Unofficial source",
                 "nav.github": "Source on GitHub",
                 "lang.label": "Language",
                 "hero.h1": "Stremio on your iPhone, iPad and Apple TV",
-                "hero.lead": "Stremio builds these apps and serves them from its own servers, but never lists them on the App Store. This source mirrors every build and re-checks it every six hours, so your signing app picks up a new release the day it ships.",
+                "hero.lead": "Stremio builds these apps and serves them from its own servers, but they aren't on the App Store right now. This source mirrors every build and re-checks it every six hours, so your signing app picks up a new release the day it ships.",
                 "fresh.title": "The updater runs every six hours",
                 "fresh.static": "Checked every six hours",
                 "fresh.checked": "Checked {time}",
@@ -728,15 +767,20 @@
                 "source.label": "Source URL",
                 "action.copy": "Copy",
                 "action.copied": "Copied",
+                "action.copyFailed": "Couldn't copy",
+                "action.add": "Add",
+                "app.preenOn": "iPhone, iPad & Mac",
+                "app.macToTv": "From your Mac to Apple TV",
                 "action.addAlt": "Add to AltStore",
-                "action.addSide": "Add to SideStore",
-                "aside.ios.lead": "Using Feather, ESign or Scarlet?",
+                "action.addPreen": "Add to Preen",
+                "aside.get": "Don't have the app yet? Get it:",
+                "aside.notOpened": "Didn't open? Get the app:",
+                "aside.ios.lead": "Using SideStore, Feather, ESign or Scarlet?",
                 "aside.ios.rest": "Paste the URL above into the app's Sources screen.",
                 "notes.summary": "What's new in this build",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Setting this up on the TV itself?",
-                "aside.tvos.rest": "tvOS signing apps have no clipboard to paste into, so type the URL in by hand.",
+                "aside.mac.lead": "Installing from a Mac?",
+                "aside.mac.rest": "Preen adds this source and installs Stremio on your Apple TV over the network.",
                 "releases.h2": "Every release",
                 "releases.lead": "Read live from the source files, so this never falls behind what your signing app sees. Each download goes straight to Stremio's own CDN. Rows carrying a changelog open when you select them, and on a wider screen every row shows the SHA-256 fingerprint of its IPA — select a fingerprint to copy it in full.",
                 "releases.loading": "Reading the source files…",
@@ -760,18 +804,18 @@
                 "count.unavailable": "Source file unavailable",
                 "value.none": "—",
                 "footer.cdn.before": "A community project, not affiliated with Stremio. The IPAs are served by Stremio's public CDN at ",
-                "footer.cdn.after": "; this repository publishes only the metadata that points at them.",
+                "footer.cdn.after": "; this repository publishes the metadata that points at them and keeps backup copies in its Releases.",
                 "footer.resign": "Apps signed with a free Apple ID stop opening after seven days, so you will need to re-sign.",
                 "footer.link": "Read the source or report a problem on GitHub"
           },
           "tr": {
                 "meta.title": "Stremio — Resmi olmayan AltStore kaynağı",
-                "meta.description": "Stremio'yu iPhone, iPad ve Apple TV'ye sideload edin. AltStore ve SideStore için bir topluluk kaynağı; Stremio'nun kendi sunucuları altı saatte bir kontrol ediliyor.",
+                "meta.description": "Stremio'yu iPhone, iPad ve Apple TV'ye sideload edin. AltStore ve Preen için bir topluluk kaynağı; Stremio'nun kendi sunucuları altı saatte bir kontrol ediliyor.",
                 "ident.kind": "Resmi olmayan kaynak",
                 "nav.github": "Kaynak kodu GitHub'da",
                 "lang.label": "Dil",
                 "hero.h1": "iPhone, iPad ve Apple TV'de Stremio",
-                "hero.lead": "Stremio bu uygulamaları kendisi geliştiriyor ve kendi sunucularından dağıtıyor, ama App Store'a hiç koymuyor. Bu kaynak o sunucuları altı saatte bir kontrol ediyor; çıkan her build buraya düşüyor. Yani yeni bir sürüm, çıktığı gün AltStore ya da SideStore'da görünüyor.",
+                "hero.lead": "Stremio bu uygulamaları kendisi geliştiriyor ve kendi sunucularından dağıtıyor, ama şu anda App Store'da yoklar. Bu kaynak o sunucuları altı saatte bir kontrol ediyor; çıkan her build buraya düşüyor. Yani yeni bir sürüm, çıktığı gün AltStore ya da Preen'de görünüyor.",
                 "fresh.title": "Liste altı saatte bir güncelleniyor",
                 "fresh.static": "Altı saatte bir kontrol ediliyor",
                 "fresh.checked": "{time} kontrol edildi",
@@ -798,15 +842,20 @@
                 "source.label": "Kaynak adresi",
                 "action.copy": "Kopyala",
                 "action.copied": "Kopyalandı",
+                "action.copyFailed": "Kopyalanamadı",
+                "action.add": "Ekle",
+                "app.preenOn": "iPhone, iPad ve Mac",
+                "app.macToTv": "Mac'ten Apple TV'ye",
                 "action.addAlt": "AltStore'a ekle",
-                "action.addSide": "SideStore'a ekle",
-                "aside.ios.lead": "Feather, ESign veya Scarlet mi kullanıyorsunuz?",
+                "action.addPreen": "Preen'e ekle",
+                "aside.get": "Uygulama yüklü değil mi? İndirin:",
+                "aside.notOpened": "Açılmadı mı? Uygulamayı indirin:",
+                "aside.ios.lead": "SideStore, Feather, ESign veya Scarlet mi kullanıyorsunuz?",
                 "aside.ios.rest": "Yukarıdaki adresi uygulamadaki Kaynaklar ekranına yapıştırmanız yeterli.",
                 "notes.summary": "Bu sürümdeki yenilikler",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Kurulumu doğrudan TV'de mi yapıyorsunuz?",
-                "aside.tvos.rest": "tvOS'taki uygulamalarda pano olmadığı için kopyala-yapıştır çalışmıyor; adresi elle yazmanız gerekiyor.",
+                "aside.mac.lead": "Mac'ten mi kuruyorsunuz?",
+                "aside.mac.rest": "Preen bu kaynağı ekler ve Stremio'yu ağ üzerinden Apple TV'nize kurar.",
                 "releases.h2": "Tüm sürümler",
                 "releases.lead": "Bu liste kaynak dosyaların kendisinden okunuyor: AltStore'da ne görüyorsanız burada da aynısı var. İndirme bağlantıları doğrudan Stremio'nun kendi CDN'ine gidiyor. Değişiklik notu olan satırlar tıklayınca açılıyor. Geniş ekranlarda her satırda IPA dosyasının SHA-256 parmak izi de görünüyor; üzerine tıklarsanız tamamı kopyalanır.",
                 "releases.loading": "Kaynak dosyalar okunuyor…",
@@ -830,18 +879,18 @@
                 "count.unavailable": "Kaynak dosya açılamadı",
                 "value.none": "—",
                 "footer.cdn.before": "Bu bir topluluk projesi, Stremio ile bir ilgisi yok. IPA dosyaları Stremio'nun herkese açık CDN'inde, ",
-                "footer.cdn.after": " adresinde duruyor; bu depoda yalnızca onlara işaret eden bilgiler var.",
+                "footer.cdn.after": " adresinde duruyor; bu depoda onlara işaret eden bilgiler ve Releases bölümünde yedek kopyalar var.",
                 "footer.resign": "Ücretsiz bir Apple ID ile imzaladığınız uygulamalar yedi gün sonra açılmıyor; o zaman yeniden imzalamanız gerekiyor.",
                 "footer.link": "Kodu inceleyin ya da GitHub'da sorun bildirin"
           },
           "es": {
                 "meta.title": "Stremio — Fuente no oficial para AltStore",
-                "meta.description": "Instala Stremio en tu iPhone, iPad o Apple TV sin pasar por la App Store. Fuente comunitaria para AltStore y SideStore, que se actualiza cada seis horas con lo que publica Stremio.",
+                "meta.description": "Instala Stremio en tu iPhone, iPad o Apple TV sin pasar por la App Store. Fuente comunitaria para AltStore y Preen, que se actualiza cada seis horas con lo que publica Stremio.",
                 "ident.kind": "Fuente no oficial",
                 "nav.github": "Ver el código en GitHub",
                 "lang.label": "Idioma",
                 "hero.h1": "Stremio en tu iPhone, iPad y Apple TV",
-                "hero.lead": "Stremio compila estas apps y las deja en sus propios servidores, pero no las publica en la App Store. Aquí están todas, y la lista se revisa cada seis horas: cuando sale una versión nueva, AltStore o SideStore ya la ven ese mismo día.",
+                "hero.lead": "Stremio compila estas apps y las deja en sus propios servidores, pero ahora mismo no están en la App Store. Aquí están todas, y la lista se revisa cada seis horas: cuando sale una versión nueva, AltStore o Preen ya la ven ese mismo día.",
                 "fresh.title": "La lista se revisa cada seis horas",
                 "fresh.static": "Se comprueba cada seis horas",
                 "fresh.checked": "Se comprobó {time}",
@@ -868,15 +917,20 @@
                 "source.label": "URL de la fuente",
                 "action.copy": "Copiar",
                 "action.copied": "Copiada",
+                "action.copyFailed": "No se pudo copiar",
+                "action.add": "Añadir",
+                "app.preenOn": "iPhone, iPad y Mac",
+                "app.macToTv": "Del Mac al Apple TV",
                 "action.addAlt": "Añadir a AltStore",
-                "action.addSide": "Añadir a SideStore",
-                "aside.ios.lead": "¿Usas Feather, ESign o Scarlet?",
+                "action.addPreen": "Añadir a Preen",
+                "aside.get": "¿Aún no tienes la app? Descárgala:",
+                "aside.notOpened": "¿No se abrió? Descarga la app:",
+                "aside.ios.lead": "¿Usas SideStore, Feather, ESign o Scarlet?",
                 "aside.ios.rest": "Pega esa URL en el apartado de fuentes de la app.",
                 "notes.summary": "Novedades de esta versión",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "compilación",
-                "aside.tvos.lead": "¿Lo estás configurando desde la propia TV?",
-                "aside.tvos.rest": "En tvOS no hay portapapeles, así que te toca escribir la URL a mano.",
+                "aside.mac.lead": "¿Instalas desde un Mac?",
+                "aside.mac.rest": "Preen añade esta fuente e instala Stremio en tu Apple TV a través de la red.",
                 "releases.h2": "Todas las versiones",
                 "releases.lead": "Esta tabla sale de los mismos archivos que lee AltStore, así que siempre coincide con lo que ves en la app, y cada descarga sale del CDN de Stremio. Selecciona una fila para ver su registro de cambios, cuando lo trae. En pantallas grandes también aparece el hash SHA-256 de cada IPA: selecciónalo y se copia completo.",
                 "releases.loading": "Leyendo los archivos de la fuente…",
@@ -900,18 +954,18 @@
                 "count.unavailable": "No se pudo leer el archivo",
                 "value.none": "—",
                 "footer.cdn.before": "Es un proyecto comunitario y no tiene relación con Stremio. Los IPA los sirve el CDN público de Stremio, en ",
-                "footer.cdn.after": "; este repositorio solo publica los metadatos que apuntan a ellos.",
+                "footer.cdn.after": "; este repositorio publica los metadatos que apuntan a ellos y guarda copias de respaldo en Releases.",
                 "footer.resign": "Si firmas con un Apple ID gratuito, las apps dejan de abrirse a los siete días y hay que volver a firmarlas.",
                 "footer.link": "Mira el código o informa de un problema en GitHub"
           },
           "pt": {
                 "meta.title": "Stremio — fonte não oficial para AltStore",
-                "meta.description": "Instale o Stremio no iPhone, iPad e Apple TV sem passar pela App Store. Fonte da comunidade para AltStore e SideStore, verificada a cada seis horas com o que a Stremio publica.",
+                "meta.description": "Instale o Stremio no iPhone, iPad e Apple TV sem passar pela App Store. Fonte da comunidade para AltStore e Preen, verificada a cada seis horas com o que a Stremio publica.",
                 "ident.kind": "Fonte não oficial",
                 "nav.github": "Ver o código no GitHub",
                 "lang.label": "Idioma",
                 "hero.h1": "Stremio no seu iPhone, iPad e Apple TV",
-                "hero.lead": "A Stremio compila esses apps e os hospeda nos próprios servidores, mas nunca publica na App Store. Aqui estão todos, e a lista é verificada a cada seis horas: quando sai uma versão nova, ela já aparece no AltStore e no SideStore no mesmo dia.",
+                "hero.lead": "A Stremio compila esses apps e os hospeda nos próprios servidores, mas no momento eles não estão na App Store. Aqui estão todos, e a lista é verificada a cada seis horas: quando sai uma versão nova, ela já aparece no AltStore e no Preen no mesmo dia.",
                 "fresh.title": "A lista é verificada a cada seis horas",
                 "fresh.static": "Verificada a cada seis horas",
                 "fresh.checked": "Verificada {time}",
@@ -938,15 +992,20 @@
                 "source.label": "URL da fonte",
                 "action.copy": "Copiar",
                 "action.copied": "Copiada",
+                "action.copyFailed": "Não foi possível copiar",
+                "action.add": "Adicionar",
+                "app.preenOn": "iPhone, iPad e Mac",
+                "app.macToTv": "Do Mac para a Apple TV",
                 "action.addAlt": "Adicionar ao AltStore",
-                "action.addSide": "Adicionar ao SideStore",
-                "aside.ios.lead": "Usa Feather, ESign ou Scarlet?",
+                "action.addPreen": "Adicionar ao Preen",
+                "aside.get": "Ainda não tem o app? Baixe aqui:",
+                "aside.notOpened": "Não abriu? Baixe o app:",
+                "aside.ios.lead": "Usa SideStore, Feather, ESign ou Scarlet?",
                 "aside.ios.rest": "Cole essa URL na tela de fontes do app.",
                 "notes.summary": "Novidades desta versão",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Está configurando pela própria TV?",
-                "aside.tvos.rest": "No tvOS não existe área de transferência para colar, então vai ter que digitar a URL na mão.",
+                "aside.mac.lead": "Vai instalar pelo Mac?",
+                "aside.mac.rest": "O Preen adiciona esta fonte e instala o Stremio na sua Apple TV pela rede.",
                 "releases.h2": "Todas as versões",
                 "releases.lead": "Esta tabela sai dos mesmos arquivos que o AltStore lê, então ela sempre bate com o que aparece no app, e cada download vem direto do CDN da Stremio. Selecione uma linha para ver o changelog, quando ela tem um. Em telas maiores também aparece o hash SHA-256 de cada IPA: selecione o hash e ele é copiado por inteiro.",
                 "releases.loading": "Lendo os arquivos da fonte…",
@@ -970,18 +1029,18 @@
                 "count.unavailable": "Não foi possível ler o arquivo",
                 "value.none": "—",
                 "footer.cdn.before": "Projeto da comunidade, sem nenhum vínculo com a Stremio. Os IPAs são servidos pelo CDN público da Stremio, em ",
-                "footer.cdn.after": "; este repositório publica apenas os metadados que apontam para eles.",
+                "footer.cdn.after": "; este repositório publica os metadados que apontam para eles e guarda cópias de reserva em Releases.",
                 "footer.resign": "Apps assinados com um Apple ID gratuito param de abrir depois de sete dias, e você precisa assinar de novo.",
                 "footer.link": "Veja o código ou relate um problema no GitHub"
           },
           "fr": {
                 "meta.title": "Stremio — source AltStore non officielle",
-                "meta.description": "Installez Stremio sur iPhone, iPad et Apple TV en dehors de l'App Store. Source communautaire pour AltStore et SideStore, synchronisée avec les serveurs de Stremio toutes les six heures.",
+                "meta.description": "Installez Stremio sur iPhone, iPad et Apple TV en dehors de l'App Store. Source communautaire pour AltStore et Preen, synchronisée avec les serveurs de Stremio toutes les six heures.",
                 "ident.kind": "Source non officielle",
                 "nav.github": "Code source sur GitHub",
                 "lang.label": "Langue",
                 "hero.h1": "Stremio sur iPhone, iPad et Apple TV",
-                "hero.lead": "Stremio développe ces applications et les héberge sur ses propres serveurs, mais ne les publie jamais sur l'App Store. Cette source reprend tous les builds et les revérifie toutes les six heures : dès qu'une nouvelle version sort, elle apparaît dans AltStore ou SideStore.",
+                "hero.lead": "Stremio développe ces applications et les héberge sur ses propres serveurs, mais elles ne sont pas sur l'App Store actuellement. Cette source reprend tous les builds et les revérifie toutes les six heures : dès qu'une nouvelle version sort, elle apparaît dans AltStore ou Preen.",
                 "fresh.title": "La source est revérifiée toutes les six heures",
                 "fresh.static": "Revérifiée toutes les six heures",
                 "fresh.checked": "Vérifiée {time}",
@@ -1008,15 +1067,20 @@
                 "source.label": "Adresse de la source",
                 "action.copy": "Copier",
                 "action.copied": "Copié",
+                "action.copyFailed": "Échec de la copie",
+                "action.add": "Ajouter",
+                "app.preenOn": "iPhone, iPad et Mac",
+                "app.macToTv": "Du Mac à l'Apple TV",
                 "action.addAlt": "Ajouter à AltStore",
-                "action.addSide": "Ajouter à SideStore",
-                "aside.ios.lead": "Vous utilisez Feather, ESign ou Scarlet ?",
+                "action.addPreen": "Ajouter à Preen",
+                "aside.get": "Vous n'avez pas encore l'app ? Téléchargez-la :",
+                "aside.notOpened": "Rien ne s'est ouvert ? Téléchargez l'app :",
+                "aside.ios.lead": "Vous utilisez SideStore, Feather, ESign ou Scarlet ?",
                 "aside.ios.rest": "Collez cette adresse dans l'onglet Sources de l'app.",
                 "notes.summary": "Nouveautés de ce build",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Vous configurez tout depuis l'Apple TV ?",
-                "aside.tvos.rest": "Sur tvOS, il n'y a pas de presse-papiers : il faut taper l'adresse à la main.",
+                "aside.mac.lead": "Vous installez depuis un Mac ?",
+                "aside.mac.rest": "Preen ajoute cette source et installe Stremio sur votre Apple TV via le réseau.",
                 "releases.h2": "Historique des versions",
                 "releases.lead": "Ce tableau est construit à partir des fichiers que lit AltStore, et affiche donc exactement les mêmes versions. Les téléchargements passent par le CDN de Stremio. Sélectionnez une ligne pour afficher son changelog, quand il y en a un ; sur un grand écran, chaque ligne affiche aussi l'empreinte SHA-256 de son IPA, à sélectionner pour la copier en entier.",
                 "releases.loading": "Lecture des fichiers de la source…",
@@ -1040,18 +1104,18 @@
                 "count.unavailable": "Fichier source inaccessible",
                 "value.none": "—",
                 "footer.cdn.before": "Un projet communautaire, sans lien avec Stremio. Les IPA sont servis par le CDN public de Stremio, à l'adresse ",
-                "footer.cdn.after": " ; ce dépôt ne publie que les métadonnées qui y renvoient.",
+                "footer.cdn.after": " ; ce dépôt publie les métadonnées qui y renvoient et en garde des copies de secours dans ses Releases.",
                 "footer.resign": "Avec un Apple ID gratuit, la signature expire au bout de sept jours : l'app ne s'ouvre plus et il faut la re-signer.",
                 "footer.link": "Consulter le code ou signaler un problème sur GitHub"
           },
           "it": {
                 "meta.title": "Stremio — Fonte non ufficiale per AltStore",
-                "meta.description": "Installa Stremio su iPhone, iPad e Apple TV senza passare dall'App Store. Fonte della community per AltStore e SideStore, allineata ogni sei ore a quello che pubblica Stremio.",
+                "meta.description": "Installa Stremio su iPhone, iPad e Apple TV senza passare dall'App Store. Fonte della community per AltStore e Preen, allineata ogni sei ore a quello che pubblica Stremio.",
                 "ident.kind": "Fonte non ufficiale",
                 "nav.github": "Il codice su GitHub",
                 "lang.label": "Lingua",
                 "hero.h1": "Stremio su iPhone, iPad e Apple TV",
-                "hero.lead": "Stremio compila queste app e le tiene sui propri server, ma non le pubblica sull'App Store. Qui ci sono tutte, e l'elenco viene ricontrollato ogni sei ore: quando esce una versione nuova, AltStore o SideStore la vedono già quel giorno.",
+                "hero.lead": "Stremio compila queste app e le tiene sui propri server, ma al momento non sono sull'App Store. Qui ci sono tutte, e l'elenco viene ricontrollato ogni sei ore: quando esce una versione nuova, AltStore o Preen la vedono già quel giorno.",
                 "fresh.title": "L'elenco viene ricontrollato ogni sei ore",
                 "fresh.static": "Controllato ogni sei ore",
                 "fresh.checked": "Controllato {time}",
@@ -1078,15 +1142,20 @@
                 "source.label": "URL della fonte",
                 "action.copy": "Copia",
                 "action.copied": "Copiato",
+                "action.copyFailed": "Copia non riuscita",
+                "action.add": "Aggiungi",
+                "app.preenOn": "iPhone, iPad e Mac",
+                "app.macToTv": "Dal Mac all'Apple TV",
                 "action.addAlt": "Aggiungi ad AltStore",
-                "action.addSide": "Aggiungi a SideStore",
-                "aside.ios.lead": "Usi Feather, ESign o Scarlet?",
+                "action.addPreen": "Aggiungi a Preen",
+                "aside.get": "Non hai ancora l'app? Scaricala:",
+                "aside.notOpened": "Non si è aperta? Scarica l'app:",
+                "aside.ios.lead": "Usi SideStore, Feather, ESign o Scarlet?",
                 "aside.ios.rest": "Incolla quell'URL nella schermata delle fonti dell'app.",
                 "notes.summary": "Novità di questa build",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Stai configurando tutto dalla TV?",
-                "aside.tvos.rest": "Su tvOS non esistono gli appunti, quindi l'URL va digitato a mano.",
+                "aside.mac.lead": "Installi da un Mac?",
+                "aside.mac.rest": "Preen aggiunge questa fonte e installa Stremio sulla tua Apple TV tramite la rete.",
                 "releases.h2": "Tutte le versioni",
                 "releases.lead": "Questa tabella nasce dagli stessi file che legge AltStore, quindi qui vedi esattamente quello che vede l'app, e ogni download arriva dal CDN di Stremio. Le righe che hanno un registro delle modifiche si aprono quando le selezioni; su schermi larghi compare anche l'hash SHA-256 di ogni IPA: selezionalo e viene copiato per intero.",
                 "releases.loading": "Lettura dei file della fonte…",
@@ -1109,19 +1178,19 @@
                 },
                 "count.unavailable": "File della fonte non leggibile",
                 "footer.cdn.before": "Progetto della community, senza alcun legame con Stremio. Gli IPA li serve il CDN pubblico di Stremio, su ",
-                "footer.cdn.after": "; qui si pubblicano solo i metadati che puntano a quei file.",
+                "footer.cdn.after": "; qui si pubblicano i metadati che puntano a quei file e, nelle Releases, se ne conservano copie di riserva.",
                 "footer.resign": "Le app firmate con un Apple ID gratuito smettono di aprirsi dopo sette giorni, quindi la firma va rifatta.",
                 "footer.link": "Guarda il codice o segnala un problema su GitHub",
                 "value.none": "—"
           },
           "de": {
                 "meta.title": "Stremio — unoffizielle AltStore-Quelle",
-                "meta.description": "Stremio auf iPhone, iPad und Apple TV sideloaden. Eine Community-Quelle für AltStore und SideStore, alle sechs Stunden von Stremios eigenen Servern aktualisiert.",
+                "meta.description": "Stremio auf iPhone, iPad und Apple TV sideloaden. Eine Community-Quelle für AltStore und Preen, alle sechs Stunden von Stremios eigenen Servern aktualisiert.",
                 "ident.kind": "Unoffizielle Quelle",
                 "nav.github": "Quellcode auf GitHub",
                 "lang.label": "Sprache",
                 "hero.h1": "Stremio auf iPhone, iPad und Apple TV",
-                "hero.lead": "Stremio baut diese Apps selbst und bietet sie auf den eigenen Servern an – in den App Store kommen sie aber nicht. Diese Quelle holt sich alle sechs Stunden den Stand von dort, sodass ein neues Release schon am Tag der Veröffentlichung in AltStore, SideStore & Co. auftaucht.",
+                "hero.lead": "Stremio baut diese Apps selbst und bietet sie auf den eigenen Servern an – im App Store gibt es sie derzeit aber nicht. Diese Quelle holt sich alle sechs Stunden den Stand von dort, sodass ein neues Release schon am Tag der Veröffentlichung in AltStore, Preen & Co. auftaucht.",
                 "fresh.title": "Die Liste wird alle sechs Stunden geprüft",
                 "fresh.static": "Alle sechs Stunden geprüft",
                 "fresh.checked": "Geprüft {time}",
@@ -1148,15 +1217,20 @@
                 "source.label": "URL der Quelle",
                 "action.copy": "Kopieren",
                 "action.copied": "Kopiert",
+                "action.copyFailed": "Kopieren fehlgeschlagen",
+                "action.add": "Hinzufügen",
+                "app.preenOn": "iPhone, iPad & Mac",
+                "app.macToTv": "Vom Mac auf den Apple TV",
                 "action.addAlt": "Zu AltStore hinzufügen",
-                "action.addSide": "Zu SideStore hinzufügen",
-                "aside.ios.lead": "Du nutzt Feather, ESign oder Scarlet?",
+                "action.addPreen": "Zu Preen hinzufügen",
+                "aside.get": "App noch nicht installiert? Hier laden:",
+                "aside.notOpened": "Nichts passiert? App laden:",
+                "aside.ios.lead": "Du nutzt SideStore, Feather, ESign oder Scarlet?",
                 "aside.ios.rest": "Trag die URL von oben einfach bei den Quellen ein.",
                 "notes.summary": "Neu in diesem Build",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "Build",
-                "aside.tvos.lead": "Du richtest das direkt am Fernseher ein?",
-                "aside.tvos.rest": "Am Apple TV gibt es keine Zwischenablage – die URL musst du von Hand eintippen.",
+                "aside.mac.lead": "Du installierst vom Mac aus?",
+                "aside.mac.rest": "Preen fügt diese Quelle hinzu und installiert Stremio übers Netzwerk auf deinem Apple TV.",
                 "releases.h2": "Alle Releases",
                 "releases.lead": "Die Liste kommt direkt aus den Quelldateien, du siehst hier also genau das, was auch AltStore und SideStore sehen. Jeder Download kommt von Stremios eigenem CDN. Zeilen mit Changelog klappen auf, wenn du sie auswählst, und ab einer gewissen Bildschirmbreite steht in jeder Zeile die SHA-256-Prüfsumme der IPA – wähle sie aus, um sie vollständig zu kopieren.",
                 "releases.loading": "Quelldateien werden gelesen…",
@@ -1180,18 +1254,18 @@
                 "count.unavailable": "Quelldatei nicht erreichbar",
                 "value.none": "—",
                 "footer.cdn.before": "Ein Community-Projekt, das nicht zu Stremio gehört. Die IPAs kommen von Stremios öffentlichem CDN unter ",
-                "footer.cdn.after": "; hier liegen nur die Metadaten, die darauf verweisen.",
+                "footer.cdn.after": "; hier liegen die Metadaten, die darauf verweisen, und in den Releases Sicherungskopien.",
                 "footer.resign": "Mit einer kostenlosen Apple ID signierte Apps lassen sich nach sieben Tagen nicht mehr öffnen – dann musst du sie neu signieren.",
                 "footer.link": "Quellcode lesen oder ein Problem auf GitHub melden"
           },
           "pl": {
                 "meta.title": "Stremio — nieoficjalne źródło dla AltStore",
-                "meta.description": "Stremio na iPhone'a, iPada i Apple TV bez App Store. Źródło społecznościowe dla AltStore i SideStore — buildy prosto z serwerów Stremio, sprawdzane co sześć godzin.",
+                "meta.description": "Stremio na iPhone'a, iPada i Apple TV bez App Store. Źródło społecznościowe dla AltStore i Preen — buildy prosto z serwerów Stremio, sprawdzane co sześć godzin.",
                 "ident.kind": "Nieoficjalne źródło",
                 "nav.github": "Kod na GitHubie",
                 "lang.label": "Język",
                 "hero.h1": "Stremio na iPhone'a, iPada i Apple TV",
-                "hero.lead": "Stremio buduje aplikacje na iOS i tvOS i udostępnia je na własnych serwerach, ale do App Store ich nie wrzuca. Tutaj są wszystkie buildy, a lista odświeża się co sześć godzin — nowa wersja trafia do AltStore czy SideStore tego samego dnia, w którym wychodzi.",
+                "hero.lead": "Stremio buduje aplikacje na iOS i tvOS i udostępnia je na własnych serwerach, ale w App Store obecnie ich nie ma. Tutaj są wszystkie buildy, a lista odświeża się co sześć godzin — nowa wersja trafia do AltStore czy Preen tego samego dnia, w którym wychodzi.",
                 "fresh.title": "Źródło jest sprawdzane co sześć godzin",
                 "fresh.static": "Sprawdzane co sześć godzin",
                 "fresh.checked": "Sprawdzone {time}",
@@ -1221,15 +1295,20 @@
                 "source.label": "Adres źródła",
                 "action.copy": "Kopiuj",
                 "action.copied": "Skopiowano",
+                "action.copyFailed": "Nie udało się skopiować",
+                "action.add": "Dodaj",
+                "app.preenOn": "iPhone, iPad i Mac",
+                "app.macToTv": "Z Maca na Apple TV",
                 "action.addAlt": "Dodaj do AltStore",
-                "action.addSide": "Dodaj do SideStore",
-                "aside.ios.lead": "Instalujesz przez Feather, ESign albo Scarlet?",
+                "action.addPreen": "Dodaj do Preen",
+                "aside.get": "Nie masz jeszcze aplikacji? Pobierz:",
+                "aside.notOpened": "Nic się nie otworzyło? Pobierz aplikację:",
+                "aside.ios.lead": "Instalujesz przez SideStore, Feather, ESign albo Scarlet?",
                 "aside.ios.rest": "Wklej adres powyżej do listy źródeł („Sources”) w samej aplikacji.",
                 "notes.summary": "Co nowego",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "build",
-                "aside.tvos.lead": "Ustawiasz to na samym telewizorze?",
-                "aside.tvos.rest": "Na tvOS nie ma schowka, więc adres trzeba wklikać pilotem ręcznie.",
+                "aside.mac.lead": "Instalujesz z Maca?",
+                "aside.mac.rest": "Preen doda to źródło i zainstaluje Stremio na Apple TV przez sieć.",
                 "releases.h2": "Wszystkie wydania",
                 "releases.lead": "Tabela powstaje wprost z plików źródła, czyli z tych samych danych, które widzi AltStore. Same IPA lecą z serwerów Stremio. Wiersze z opisem zmian rozwijają się po kliknięciu, a na szerokim ekranie przy każdym widać skrót SHA-256 pliku IPA — kliknij skrót, żeby skopiować go w całości.",
                 "releases.loading": "Wczytywanie plików źródła…",
@@ -1254,18 +1333,18 @@
                 "count.unavailable": "Plik źródła niedostępny",
                 "value.none": "—",
                 "footer.cdn.before": "Projekt społecznościowy, niezwiązany ze Stremio. Pliki IPA rozdaje publiczny CDN Stremio pod adresem ",
-                "footer.cdn.after": "; w tym repozytorium są tylko metadane, które do nich kierują.",
+                "footer.cdn.after": "; w tym repozytorium są metadane, które do nich kierują, a w Releases — kopie zapasowe.",
                 "footer.resign": "Podpis z darmowego Apple ID wygasa po siedmiu dniach — potem aplikacja się nie otworzy, dopóki jej ponownie nie podpiszesz.",
                 "footer.link": "Zobacz kod albo zgłoś problem na GitHubie"
           },
           "ru": {
                 "meta.title": "Stremio — неофициальный источник для AltStore",
-                "meta.description": "Stremio для iPhone, iPad и Apple TV в обход App Store. Источник сообщества для AltStore и SideStore: сборки берутся с серверов Stremio, проверка каждые шесть часов.",
+                "meta.description": "Stremio для iPhone, iPad и Apple TV в обход App Store. Источник сообщества для AltStore и Preen: сборки берутся с серверов Stremio, проверка каждые шесть часов.",
                 "ident.kind": "Неофициальный источник",
                 "nav.github": "Исходный код на GitHub",
                 "lang.label": "Язык",
                 "hero.h1": "Stremio на iPhone, iPad и Apple TV",
-                "hero.lead": "Stremio собирает приложения для iOS и tvOS и выкладывает их у себя на серверах, но в App Store не публикует. Здесь есть все сборки, а проверка идёт каждые шесть часов — новая версия появляется в AltStore или SideStore сразу после выхода.",
+                "hero.lead": "Stremio собирает приложения для iOS и tvOS и выкладывает их у себя на серверах, но в App Store их сейчас нет. Здесь есть все сборки, а проверка идёт каждые шесть часов — новая версия появляется в AltStore или Preen сразу после выхода.",
                 "fresh.title": "Проверка идёт каждые шесть часов",
                 "fresh.static": "Проверка каждые шесть часов",
                 "fresh.checked": "Проверено {time}",
@@ -1295,15 +1374,20 @@
                 "source.label": "Ссылка на источник",
                 "action.copy": "Копировать",
                 "action.copied": "Скопировано",
+                "action.copyFailed": "Не удалось скопировать",
+                "action.add": "Добавить",
+                "app.preenOn": "iPhone, iPad и Mac",
+                "app.macToTv": "С Mac на Apple TV",
                 "action.addAlt": "Добавить в AltStore",
-                "action.addSide": "Добавить в SideStore",
-                "aside.ios.lead": "Ставите через Feather, ESign или Scarlet?",
+                "action.addPreen": "Добавить в Preen",
+                "aside.get": "Ещё нет приложения? Скачайте:",
+                "aside.notOpened": "Не открылось? Скачайте приложение:",
+                "aside.ios.lead": "Ставите через SideStore, Feather, ESign или Scarlet?",
                 "aside.ios.rest": "Добавьте ссылку выше в раздел «Источники» самого приложения.",
                 "notes.summary": "Что нового",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "сборка",
-                "aside.tvos.lead": "Настраиваете прямо на телевизоре?",
-                "aside.tvos.rest": "На tvOS буфера обмена нет, так что ссылку придётся набрать с пульта вручную.",
+                "aside.mac.lead": "Устанавливаете с Mac?",
+                "aside.mac.rest": "Preen добавит этот источник и установит Stremio на Apple TV по сети.",
                 "releases.h2": "Все версии",
                 "releases.lead": "Таблица строится прямо из файлов источника — это те же данные, которые видит AltStore. Сами IPA скачиваются с серверов Stremio. Где есть описание изменений, строка раскрывается по нажатию; на широком экране рядом видно хеш SHA-256 — нажмите на него, чтобы скопировать целиком.",
                 "releases.loading": "Загрузка файлов источника…",
@@ -1328,18 +1412,18 @@
                 "count.unavailable": "Источник недоступен",
                 "value.none": "—",
                 "footer.cdn.before": "Проект сообщества, со Stremio никак не связан. Файлы IPA раздаёт публичный CDN Stremio — ",
-                "footer.cdn.after": "; в репозитории лежат только метаданные со ссылками на них.",
+                "footer.cdn.after": "; в репозитории лежат метаданные со ссылками на них, а в разделе Releases — резервные копии.",
                 "footer.resign": "С бесплатным Apple ID подпись живёт семь дней — дальше приложение не откроется, пока его не переподпишут.",
                 "footer.link": "Посмотреть код или сообщить о проблеме на GitHub"
           },
           "fa": {
                 "meta.title": "Stremio — سورس غیررسمی AltStore",
-                "meta.description": "نصب Stremio روی iPhone، iPad و Apple TV بدون App Store. سورسی برای AltStore و SideStore که هر شش ساعت سرورهای Stremio را چک می‌کند و هر بیلد تازه را اضافه می‌کند.",
+                "meta.description": "نصب Stremio روی iPhone، iPad و Apple TV بدون App Store. سورسی برای AltStore و Preen که هر شش ساعت سرورهای Stremio را چک می‌کند و هر بیلد تازه را اضافه می‌کند.",
                 "ident.kind": "سورس غیررسمی",
                 "nav.github": "کد پروژه در GitHub",
                 "lang.label": "زبان",
                 "hero.h1": "Stremio روی iPhone، iPad و Apple TV",
-                "hero.lead": "Stremio این نسخه‌ها را خودش می‌سازد و روی سرورهای خودش می‌گذارد، اما هیچ‌وقت در App Store منتشرشان نمی‌کند. این سورس هر شش ساعت همان سرورها را چک می‌کند و هر بیلد تازه را اضافه می‌کند، تا نسخهٔ جدید همان روز انتشار در AltStore یا SideStore ظاهر شود.",
+                "hero.lead": "Stremio این نسخه‌ها را خودش می‌سازد و روی سرورهای خودش می‌گذارد، اما فعلاً در App Store نیستند. این سورس هر شش ساعت همان سرورها را چک می‌کند و هر بیلد تازه را اضافه می‌کند، تا نسخهٔ جدید همان روز انتشار در AltStore یا Preen ظاهر شود.",
                 "fresh.title": "سرورها هر شش ساعت یک بار چک می‌شوند",
                 "fresh.static": "بررسی هر شش ساعت",
                 "fresh.checked": "{time} چک شد",
@@ -1366,15 +1450,20 @@
                 "source.label": "آدرس سورس",
                 "action.copy": "کپی",
                 "action.copied": "کپی شد",
+                "action.copyFailed": "کپی نشد",
+                "action.add": "افزودن",
+                "app.preenOn": "iPhone، iPad و Mac",
+                "app.macToTv": "از مک به Apple TV",
                 "action.addAlt": "افزودن به AltStore",
-                "action.addSide": "افزودن به SideStore",
-                "aside.ios.lead": "از Feather، ESign یا Scarlet استفاده می‌کنید؟",
+                "action.addPreen": "افزودن به Preen",
+                "aside.get": "هنوز برنامه را ندارید؟ دریافت کنید:",
+                "aside.notOpened": "باز نشد؟ برنامه را دریافت کنید:",
+                "aside.ios.lead": "از SideStore، Feather، ESign یا Scarlet استفاده می‌کنید؟",
                 "aside.ios.rest": "آدرس بالا را در صفحهٔ Sources همان برنامه وارد کنید.",
                 "notes.summary": "تغییرات این بیلد",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "بیلد",
-                "aside.tvos.lead": "روی خود تلویزیون راه‌اندازی می‌کنید؟",
-                "aside.tvos.rest": "در tvOS کلیپ‌بورد و پیست وجود ندارد، پس آدرس را باید دستی تایپ کنید.",
+                "aside.mac.lead": "از روی مک نصب می‌کنید؟",
+                "aside.mac.rest": "Preen این سورس را اضافه می‌کند و Stremio را از طریق شبکه روی Apple TV نصب می‌کند.",
                 "releases.h2": "همهٔ نسخه‌ها",
                 "releases.lead": "این فهرست مستقیم از همان فایل‌های سورس خوانده می‌شود، یعنی دقیقاً همان چیزی را نشان می‌دهد که AltStore هم می‌بیند، و دانلود هم از CDN خود Stremio انجام می‌شود. هر ردیفی که تغییرات دارد با یک کلیک باز می‌شود، و روی صفحهٔ عریض‌تر هش SHA-256 فایل IPA هر ردیف هم می‌آید — روی هش بزنید تا کامل کپی شود.",
                 "releases.loading": "در حال خواندن فایل‌های سورس…",
@@ -1398,18 +1487,18 @@
                 "count.unavailable": "فایل سورس در دسترس نیست",
                 "value.none": "—",
                 "footer.cdn.before": "این یک پروژهٔ کاربری است و وابستگی‌ای به Stremio ندارد. خود فایل‌های IPA از CDN عمومی Stremio روی ",
-                "footer.cdn.after": " می‌آیند؛ این ریپو فقط متادیتایی را منتشر می‌کند که به آن‌ها اشاره دارد.",
+                "footer.cdn.after": " می‌آیند؛ این ریپو متادیتایی را منتشر می‌کند که به آن‌ها اشاره دارد و در بخش Releases نسخهٔ پشتیبان نگه می‌دارد.",
                 "footer.resign": "امضا با Apple ID رایگان فقط هفت روز اعتبار دارد؛ بعد از آن برنامه باز نمی‌شود و باید دوباره امضایش کنید.",
                 "footer.link": "کد پروژه را ببینید یا مشکلی را در GitHub گزارش کنید"
           },
           "ar": {
                 "meta.title": "Stremio — مصدر غير رسمي لـ AltStore",
-                "meta.description": "ثبّت Stremio على iPhone وiPad وApple TV من خارج App Store. مصدر مجتمعي لـ AltStore وSideStore، نراجع خوادم Stremio كل ست ساعات ونضيف كل إصدار جديد.",
+                "meta.description": "ثبّت Stremio على iPhone وiPad وApple TV من خارج App Store. مصدر مجتمعي لـ AltStore وPreen، نراجع خوادم Stremio كل ست ساعات ونضيف كل إصدار جديد.",
                 "ident.kind": "مصدر غير رسمي",
                 "nav.github": "الكود على GitHub",
                 "lang.label": "اللغة",
                 "hero.h1": "Stremio على iPhone وiPad وApple TV",
-                "hero.lead": "تطبيقات Stremio لأجهزة Apple موجودة على خوادم Stremio نفسها، لكنها ليست على App Store. نراجع هذه الخوادم كل ست ساعات ونضيف كل إصدار جديد إلى هذا المصدر، فيصل إليك في AltStore أو SideStore بعد صدوره بساعات.",
+                "hero.lead": "تطبيقات Stremio لأجهزة Apple موجودة على خوادم Stremio نفسها، لكنها ليست على App Store. نراجع هذه الخوادم كل ست ساعات ونضيف كل إصدار جديد إلى هذا المصدر، فيصل إليك في AltStore أو Preen بعد صدوره بساعات.",
                 "fresh.title": "نفحص الخوادم كل ست ساعات",
                 "fresh.static": "الفحص كل ست ساعات",
                 "fresh.checked": "تم الفحص {time}",
@@ -1445,15 +1534,20 @@
                 "source.label": "رابط المصدر",
                 "action.copy": "نسخ",
                 "action.copied": "تم النسخ",
+                "action.copyFailed": "تعذّر النسخ",
+                "action.add": "إضافة",
+                "app.preenOn": "iPhone وiPad وMac",
+                "app.macToTv": "من Mac إلى Apple TV",
                 "action.addAlt": "إضافة إلى AltStore",
-                "action.addSide": "إضافة إلى SideStore",
-                "aside.ios.lead": "تستخدم Feather أو ESign أو Scarlet؟",
+                "action.addPreen": "إضافة إلى Preen",
+                "aside.get": "ليس لديك التطبيق بعد؟ نزّله:",
+                "aside.notOpened": "لم يُفتح؟ نزّل التطبيق:",
+                "aside.ios.lead": "تستخدم SideStore أو Feather أو ESign أو Scarlet؟",
                 "aside.ios.rest": "الصق الرابط أعلاه في صفحة المصادر داخل التطبيق.",
                 "notes.summary": "ما الجديد في هذه النسخة",
                 "tvos.h2": "Apple TV",
-                "tvos.buildWord": "رقم البناء",
-                "aside.tvos.lead": "هل تضبط هذا على التلفاز نفسه؟",
-                "aside.tvos.rest": "على tvOS لا يوجد لصق، لذا اكتب الرابط بنفسك حرفًا بحرف.",
+                "aside.mac.lead": "تثبّت من جهاز Mac؟",
+                "aside.mac.rest": "يضيف Preen هذا المصدر ويثبّت Stremio على Apple TV عبر الشبكة.",
                 "releases.h2": "كل الإصدارات",
                 "releases.lead": "نقرأ هذه القائمة من ملفات المصدر نفسها، أي أنها تعرض ما يعرضه AltStore عندك بالضبط، والتنزيل يأتي من خوادم Stremio مباشرة. اضغط أي صف فيه سجل تغييرات ليتوسّع، وعلى الشاشات العريضة يظهر في كل صف بصمة SHA-256 لملف IPA — اضغط البصمة لنسخها كاملة.",
                 "releases.loading": "جارٍ قراءة ملفات المصدر…",
@@ -1480,7 +1574,7 @@
                 "count.unavailable": "ملف المصدر غير متوفّر",
                 "value.none": "—",
                 "footer.cdn.before": "مشروع مجتمعي لا علاقة له بشركة Stremio. ملفات IPA نفسها تأتي من خوادم Stremio العامة على ",
-                "footer.cdn.after": "، وهذا المستودع ينشر البيانات الوصفية التي تشير إليها فقط.",
+                "footer.cdn.after": "، وهذا المستودع ينشر البيانات الوصفية التي تشير إليها ويحتفظ بنسخ احتياطية في قسم Releases.",
                 "footer.resign": "التوقيع بحساب Apple ID مجاني يصلح لسبعة أيام فقط، وبعدها يتوقف التطبيق عن الفتح حتى تعيد توقيعه.",
                 "footer.link": "اقرأ الكود أو أبلِغ عن مشكلة على GitHub"
           }
@@ -1602,6 +1696,9 @@
       Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
         el.textContent = t(el.getAttribute("data-i18n"));
       });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-label]"), function (el) {
+        el.setAttribute("aria-label", t(el.getAttribute("data-i18n-label")));
+      });
       Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-title]"), function (el) {
         el.title = t(el.getAttribute("data-i18n-title"));
       });
@@ -1623,6 +1720,7 @@
 
       LANGS.forEach(function (l) {
         var li = document.createElement("li");
+        li.setAttribute("role", "none");
         var opt = document.createElement("button");
         opt.type = "button";
         opt.className = "langpick-opt";
@@ -1762,11 +1860,13 @@
         { minimumFractionDigits: 1, maximumFractionDigits: 1 });
       return "\u2066" + n + " MB\u2069";
     }
+    // A release date is a calendar day, not a moment: formatted in UTC so it
+    // does not slip to the day before for readers west of Greenwich.
     function fmtDate(iso) {
       if (!iso) return t("value.none");
       var d = new Date(iso + "T00:00:00Z");
       return isNaN(d) ? iso : d.toLocaleDateString(langDef(LANG).locale,
-        { month: "short", day: "numeric", year: "numeric" });
+        { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
     }
     // Row cells are built as DOM nodes, not an innerHTML string. Everything
     // rendered here comes from the JSON sources and the publish gate does
@@ -1797,17 +1897,22 @@
     }
     function bindCopy(el, getText, labelKey) {
       el.addEventListener("click", function () {
-        var done = function () {
-          el.classList.add("done");
-          el.textContent = t(labelKey === "sha.copied" ? "sha.copied" : "action.copied");
-          setTimeout(function () {
+        var show = function (key, ok) {
+          el.classList.toggle("done", ok);
+          el.textContent = t(key);
+          clearTimeout(el._reset);
+          el._reset = setTimeout(function () {
             el.textContent = t(labelKey === "sha.copied" ? el.dataset.idle : "action.copy");
             el.classList.remove("done");
           }, 1500);
         };
+        var done = function () { show(labelKey === "sha.copied" ? "sha.copied" : "action.copied", true); };
+        // Say so when nothing reached the clipboard, rather than let someone
+        // paste whatever was there before.
+        var failed = function () { show("action.copyFailed", false); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(getText()).then(done, done);
-        } else { done(); }
+          navigator.clipboard.writeText(getText()).then(done, failed);
+        } else { failed(); }
       });
     }
 
@@ -1815,8 +1920,42 @@
     PLATFORMS.forEach(function (p) {
       var url = BASE + p.json, enc = encodeURIComponent(url);
       document.getElementById("url-" + p.key).textContent = url;
-      document.getElementById("alt-" + p.key).href = "altstore://source?url=" + enc;
-      document.getElementById("side-" + p.key).href = "sidestore://source?url=" + enc;
+      document.getElementById("preen-" + p.key).href = "preen://source?url=" + enc;
+    });
+    document.getElementById("alt-ios").href = "altstore://source?url=" + encodeURIComponent(BASE + "stremio-ios.json");
+    // A page cannot ask whether an app is installed. It can notice that nothing
+    // took the focus after the tap, and then offer the download. It offers and
+    // never redirects: the browser may still be asking "Open in Preen?", and
+    // leaving the page would cancel that for someone who has the app.
+    Array.prototype.forEach.call(document.querySelectorAll(".app"), function (row) {
+      var line = row.closest(".panel").querySelector(".get");
+      var app = row.href.split(":")[0];
+      var timer = null;
+      function say(key) {
+        var b = line.querySelector("b");
+        b.setAttribute("data-i18n", key);
+        b.textContent = t(key);
+      }
+      function reset() {
+        clearTimeout(timer);
+        if (!line.classList.contains("missed")) return;
+        line.classList.remove("missed");
+        say("aside.get");
+      }
+      row.addEventListener("click", function () {
+        reset();
+        timer = setTimeout(function () {
+          Array.prototype.forEach.call(line.querySelectorAll("a"), function (a) {
+            a.classList.toggle("pick", a.dataset.app === app);
+          });
+          line.classList.add("missed");
+          say("aside.notOpened");
+        }, 2000);
+      });
+      // Only a hidden page or a lost focus means that something opened.
+      window.addEventListener("blur", function () { clearTimeout(timer); });
+      window.addEventListener("pagehide", reset);
+      document.addEventListener("visibilitychange", function () { if (document.hidden) reset(); });
     });
     Array.prototype.forEach.call(document.querySelectorAll(".copy"), function (btn) {
       bindCopy(btn, function () { return document.getElementById(btn.dataset.copy).textContent; });
@@ -1883,8 +2022,21 @@
           var sha = e.v.sha256 || "";
           var notes = isRealNote(e.v.localizedDescription) ? e.v.localizedDescription : null;
           var cVer = addCell(tr, "ver");
-          if (notes) cVer.appendChild(span("tri-row", ""));
-          cVer.appendChild(document.createTextNode(e.v.version + " "));
+          // A real button for the keyboard and screen readers; giving the row
+          // itself a button role would take it out of the table.
+          var rowBtn = null;
+          if (notes) {
+            rowBtn = document.createElement("button");
+            rowBtn.type = "button";
+            rowBtn.className = "row-toggle";
+            rowBtn.setAttribute("aria-expanded", "false");
+            rowBtn.appendChild(span("tri-row", ""));
+            rowBtn.appendChild(document.createTextNode(e.v.version));
+            cVer.appendChild(rowBtn);
+            cVer.appendChild(document.createTextNode(" "));
+          } else {
+            cVer.appendChild(document.createTextNode(e.v.version + " "));
+          }
           cVer.appendChild(span("build", t("row.build", { n: e.v.buildVersion })));
           if (i === 0) cVer.appendChild(span("now", t("tag.latest")));
 
@@ -1913,7 +2065,9 @@
             var dl = document.createElement("a");
             dl.className = "dl";
             dl.href = href;
-            dl.textContent = t("row.getIpa");
+            dl.setAttribute("aria-label", t("row.getIpa") + " " + e.v.version);
+            dl.appendChild(span("dl-long", t("row.getIpa")));
+            dl.appendChild(span("dl-short", "\u2193 IPA"));
             cDl.appendChild(dl);
           } else {
             cDl.appendChild(span("dim", t("value.none")));
@@ -1924,9 +2078,6 @@
           // than adding a column, which the phone layout has no room for.
           if (notes) {
             tr.classList.add("has-notes");
-            tr.tabIndex = 0;
-            tr.setAttribute("role", "button");
-            tr.setAttribute("aria-expanded", "false");
 
             var detail = document.createElement("tr");
             detail.className = "notes-row";
@@ -1946,20 +2097,17 @@
 
             var toggle = function (ev) {
               // Let the fingerprint button and the download link do their own job.
-              if (ev && ev.target && ev.target.closest && ev.target.closest("a, button")) return;
+              if (ev.target.closest("a, button:not(.row-toggle)")) return;
               var opening = detail.hidden;
               detail.hidden = !opening;
               tr.classList.toggle("open", opening);
-              tr.setAttribute("aria-expanded", opening ? "true" : "false");
+              rowBtn.setAttribute("aria-expanded", opening ? "true" : "false");
               // Measurable only once it is laid out, so decide on first open.
               if (opening) {
                 wrap.classList.toggle("clipped", box.scrollHeight > box.clientHeight + 1);
               }
             };
             tr.addEventListener("click", toggle);
-            tr.addEventListener("keydown", function (ev) {
-              if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle(ev); }
-            });
           }
         });
         t_.appendChild(tb);
