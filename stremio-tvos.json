@@ -32,7 +32,7 @@
           "version": "2.1.5",
           "buildVersion": "30",
           "date": "2026-12-25",
-          "localizedDescription": "Stremio 2.1.5 (build 30).",
+          "localizedDescription": "Features\n\n- Added theme support.\n- Introduced a fully integrated download system with season downloads, profile-based organization and improved offline playback.\n- Added the ability to clear search history on iOS and macOS, and improved the search menu on Mac.\n\nFixes\n\n- Improved offline playback when title information or streams cannot be loaded.\n- Improved download progress updates and background Live Activity handling.\n- Fixed storage cleanup to properly cancel active downloads before removing their files.\n- Fixed announcements reappearing after being dismissed by swiping down.\n- Fixed tabs not refreshing correctly after switching profiles or reaching the profile lock timeout on tvOS.",
           "downloadURL": "https://dl.strem.io/apple/2.1.5b30/tvos/stremio_tvOS.ipa",
           "size": 81365447,
           "sha256": "e129083c7dc2d2c8201f88c57736464b96f168b5e2cd0b08a293b6e3d4d0636c",
@@ -151,7 +151,7 @@
       ],
       "version": "2.1.5",
       "versionDate": "2026-12-25",
-      "versionDescription": "Stremio 2.1.5 (build 30).",
+      "versionDescription": "Features\n\n- Added theme support.\n- Introduced a fully integrated download system with season downloads, profile-based organization and improved offline playback.\n- Added the ability to clear search history on iOS and macOS, and improved the search menu on Mac.\n\nFixes\n\n- Improved offline playback when title information or streams cannot be loaded.\n- Improved download progress updates and background Live Activity handling.\n- Fixed storage cleanup to properly cancel active downloads before removing their files.\n- Fixed announcements reappearing after being dismissed by swiping down.\n- Fixed tabs not refreshing correctly after switching profiles or reaching the profile lock timeout on tvOS.",
       "downloadURL": "https://dl.strem.io/apple/2.1.5b30/tvos/stremio_tvOS.ipa",
       "size": 81365447,
       "minOSVersion": "15.0"
@@ -161,7 +161,7 @@
     {
       "title": "Stremio 2.1.5",
       "identifier": "com-stremio-pal-2-1-5-b30-apple-tv",
-      "caption": "New version available. Release notes will appear once Stremio publishes them.",
+      "caption": "Added theme support.",
       "tintColor": "7055D9",
       "date": "2026-12-25",
       "notify": true,
