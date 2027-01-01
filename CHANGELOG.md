@@ -67,6 +67,11 @@ enough about each build for someone to choose one.
 - The site root now opens the install page instead of a rendered README, and the
   page gains a link preview and a Preen button, the only one for Apple TV.
   SideStore and Feather users paste the source URL.
+- The install page has a new design: Stremio's play mark throws light onto a
+  screen that holds the install steps, and turns from a phone into a television
+  when Apple TV is picked. Releases are a list with the changelog and the full
+  SHA-256 in each row, now readable on a phone too. `install.html#tvos` links
+  straight to Apple TV.
 - The install page offers a download when a tap on an app row opens nothing.
 - AltStore PAL is no longer listed as compatible: it installs only notarized
   apps, not plain IPA files.

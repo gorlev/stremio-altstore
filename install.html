@@ -25,62 +25,36 @@
 
   <style>
     /* ==================================================================
-       Built on Stremio's own design tokens, read from web.strem.io rather
-       than guessed at:
+       One idea: Stremio's mark is a play button, so here it is the lamp of
+       a projector. Its light falls on a screen, and the screen is the
+       install panel itself: a phone, or a television once Apple TV is
+       picked. Everything else on the page stays dark and quiet.
 
-         backdrop   linear-gradient(41deg, #0c0b11, #1a173e)
-         surfaces   rgba(255,255,255,.05), no stroke, 0.75rem radius
-         accent     #7b5bf5   (brand, selection, focus)
-         action     #22b365   (install and play — Stremio's CTAs are green)
-         text       rgba(255,255,255,.9) over #cac4d0
-         type       Plus Jakarta Sans, headings at 500-600, no tracking
-
-       Two deliberate departures, both for contrast: Stremio puts 90% white
-       on its green buttons, which lands at 2.2:1, so the label here is the
-       background colour instead (6.4:1); and violet is used as #9b83ff when
-       it carries text (5.9:1), keeping #7b5bf5 for fills and rules.
-
-       Tokens come in three layers — raw, meaning, scale. Nothing below may
-       use a raw colour or an off-scale length.
+       Colours and type are Stremio's own (web.strem.io, the iOS app):
+         room     #0c0b11
+         light    #7b5bf5 into #1155d9, the gradient of the mark
+         buttons  white, as on the app's sign-in screen
+         type     Plus Jakarta Sans
+       Violet that carries text is #a996ff, for contrast.
        ================================================================== */
     :root {
-      /* --- layer 1: raw, as published by Stremio --------------------- */
-      --stremio-bg-1:    #0c0b11;
-      --stremio-bg-2:    #1a173e;
-      --stremio-modal:   #0f0d20;
-      --stremio-accent:  #7b5bf5;
-      --stremio-action:  #22b365;
-      --stremio-warning: #dc9718;
-      --stremio-danger:  #dc2626;
-      --stremio-fg-1:    rgba(255, 255, 255, 0.9);
-      --stremio-fg-2:    #cac4d0;
+      --room:    #0c0b11;
+      --violet:  #7b5bf5;
+      --blue:    #1155d9;
+      --lilac:   #a996ff;
+      --ok:      #22b365;
+      --caution: #dc9718;
+      --fault:   #f47070;
 
-      /* --- layer 2: meaning ------------------------------------------ */
-      --backdrop:   linear-gradient(41deg, var(--stremio-bg-1) 0%, var(--stremio-bg-2) 100%);
-      --surface:    rgba(255, 255, 255, 0.05);
-      --surface-hi: rgba(255, 255, 255, 0.08);
-      --well:       rgba(0, 0, 0, 0.22);
-      --hairline:   rgba(255, 255, 255, 0.08);
+      --ink:     rgba(255, 255, 255, 0.95);
+      --ink-2:   #cac4d0;
+      --ink-3:   #9891a6;
+      --fill:    rgba(255, 255, 255, 0.07);
+      --fill-hi: rgba(255, 255, 255, 0.13);
+      --line:    rgba(255, 255, 255, 0.09);
 
-      --ink:        var(--stremio-fg-1);
-      --ink-2:      var(--stremio-fg-2);
-      --ink-3:      rgba(255, 255, 255, 0.55);
-
-      --accent:     var(--stremio-accent);
-      --accent-ink: #9b83ff;                     /* violet that carries text */
-      --accent-wash: rgba(123, 91, 245, 0.16);
-      --action:     var(--stremio-action);
-      --action-hi:  #28c974;
-      --action-ink: var(--stremio-bg-1);
-      --caution:    var(--stremio-warning);
-      --fault:      #f05252;
-
-      /* --- layer 3: scale -------------------------------------------- */
-      --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px; --s5: 24px;
-      --s6: 32px; --s7: 48px; --s8: 72px; --s9: 104px;
-      --r: 12px;            /* Stremio's 0.75rem */
-      --r-sm: 8px;
-      --r-pill: 999px;      /* their search bar */
+      --ease: cubic-bezier(.3, .9, .25, 1);
+      --morph: .75s;
 
       --text: "Plus Jakarta Sans", ui-sans-serif, -apple-system,
               BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -90,462 +64,434 @@
     }
 
     * { box-sizing: border-box; }
-
-    /* Clip horizontal on the root so the page never scrolls sideways on
-       mobile — a wide child (the release table) scrolls inside its own box,
-       not the page. Kept on <html> (not <body>) so <body> doesn't become a
-       nested scroll container. */
-    html { scroll-behavior: smooth; overflow-x: hidden; }
-
+    html { overflow-x: hidden; background: var(--room); -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--stremio-bg-1);
-      color: var(--ink);
-      font-family: var(--text);
-      font-size: 16px;
-      line-height: 1.6;
+      margin: 0; color: var(--ink);
+      font-family: var(--text); font-size: 16px; line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    /* Stremio's backdrop is one diagonal wash. Painted on a fixed layer
-       rather than the body so it stays put while the page scrolls without
-       background-attachment, which iOS Safari handles badly. */
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -1;
-      background: var(--backdrop);
-    }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    ::selection { background: var(--violet); color: #fff; }
+    :focus-visible { outline: 2px solid var(--lilac); outline-offset: 3px; }
 
-    ::selection { background: var(--accent); color: #fff; }
-    :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: var(--s1); }
-
-    .page { max-width: 1020px; margin: 0 auto; padding: 0 var(--s5) var(--s8); }
+    .page { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 32px 72px; }
 
     /* ---------- masthead ---------- */
     .masthead {
+      position: relative; z-index: 3;
       display: flex; align-items: center; justify-content: space-between;
-      gap: var(--s4); flex-wrap: wrap; padding: var(--s5) 0;
+      gap: 16px; padding: 24px 0;
     }
-    .ident { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
-    /* The brand mark is a diamond with transparent corners, so it needs no
-       plate behind it. */
-    .ident .mark { width: 32px; height: 32px; flex: 0 0 auto; display: block; }
-    .ident .name { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
+    .ident { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; line-height: 1.4; }
+    .ident .name { font-weight: 600; }
     .ident .kind { color: var(--ink-3); font-size: 14px; }
-    .masthead .ghlink {
-      color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500;
-      padding: var(--s2) var(--s4); border-radius: var(--r-pill);
-      background: var(--surface);
+    .masthead-end { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .ghlink, .langpick-btn {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+      padding: 0 16px; border-radius: 20px;
+      color: var(--ink-2); font-size: 14px; font-weight: 500; text-decoration: none;
       transition: background-color .15s, color .15s;
     }
-    .masthead .ghlink:hover { background: var(--surface-hi); color: var(--ink); }
-
-    /* ---------- hero ---------- */
-    .hero { padding: var(--s7) 0 var(--s8); max-width: 44ch; }
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(34px, 5.4vw, 54px);
-      font-weight: 700; line-height: 1.1; letter-spacing: -0.025em;
-    }
-    .hero .lead {
-      margin: var(--s5) 0 0; max-width: 56ch;
-      font-size: 18px; line-height: 1.62; color: var(--ink-2);
-    }
-    .freshness {
-      display: inline-flex; align-items: center; gap: var(--s2);
-      margin: var(--s5) 0 0; padding: var(--s2) var(--s4);
-      border-radius: var(--r-pill); background: var(--surface);
-      font-size: 14px; color: var(--ink-2);
-    }
-    /* The mark states what the page actually knows: filled when the updater
-       is on schedule, hollow when it has missed a cycle, red when it looks
-       stopped. No pulse — an animated dot reassures before anything has
-       been checked. */
-    .freshness .mark {
-      width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%;
-      background: var(--action); box-shadow: inset 0 0 0 1px var(--action);
-    }
-    .freshness .mark.warn { background: transparent; box-shadow: inset 0 0 0 2px var(--caution); }
-    .freshness .mark.stale { background: var(--fault); box-shadow: inset 0 0 0 1px var(--fault); }
-    .freshness.stale { color: var(--fault); }
-
-    /* ---------- the two platforms ---------- */
-    /* One layout for both, so neither platform reads as an afterthought. */
-    .panel {
-      background: var(--surface); border-radius: var(--r);
-      padding: var(--s6); min-width: 0;
-    }
-    .panel + .panel { margin-top: var(--s4); }
-    .panel-head {
-      display: flex; align-items: baseline; justify-content: space-between;
-      gap: var(--s3) var(--s5); flex-wrap: wrap;
-    }
-    .panel-head h2 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.015em; }
-    .count { color: var(--ink-3); font-size: 14px; white-space: nowrap; }
-
-    .stand { display: flex; align-items: flex-end; gap: var(--s5) var(--s7); flex-wrap: wrap; margin-top: var(--s5); }
-    .vnum {
-      font-size: clamp(40px, 7vw, 60px); font-weight: 700;
-      line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
-    }
-    .spec { display: flex; gap: var(--s6); flex-wrap: wrap; margin: 0 0 var(--s1); }
-    .spec dt { font-size: 13px; color: var(--ink-3); line-height: 1.35; }
-    .spec dd {
-      margin: 2px 0 0; font-size: 15px; font-weight: 500; color: var(--ink);
-      font-variant-numeric: tabular-nums; line-height: 1.35;
-    }
-
-    .source { margin-top: var(--s6); }
-    .source-label { margin: 0 0 var(--s2); font-size: 13px; color: var(--ink-3); }
-    .urlrow { display: flex; gap: var(--s2); min-width: 0; }
-    .url {
-      flex: 1; min-width: 0;
-      background: var(--well); border-radius: var(--r-pill);
-      padding: var(--s3) var(--s5);
-      font-family: var(--mono); font-size: 13px; color: var(--ink);
-      overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;
-      direction: ltr; text-align: left;
-    }
-    .copy {
-      flex: 0 0 auto; cursor: pointer; font-family: var(--text);
-      font-size: 14px; font-weight: 600; color: var(--ink);
-      background: var(--surface-hi); border: 0; border-radius: var(--r-pill);
-      padding: 0 var(--s5);
-      transition: background-color .15s, color .15s;
-    }
-    .copy:hover { background: rgba(255, 255, 255, 0.14); }
-    .copy.done { background: var(--action); color: var(--action-ink); }
-
-    /* One row per app, like a store listing: the icon sits on the dark
-       surface, where its own colours don't fight the green. */
-    .apps {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--s3); margin-top: var(--s4);
-    }
-    .app {
-      display: flex; align-items: center; gap: var(--s4); min-width: 0;
-      padding: var(--s3); border-radius: var(--r);
-      background: var(--surface); color: var(--ink); text-decoration: none;
-      transition: background-color .15s;
-    }
-    .app:hover { background: var(--surface-hi); }
-    /* Each app's own icon, unmodified apart from its size. */
-    .app img { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; }
-    .app-text { flex: 1; min-width: 0; line-height: 1.35; }
-    .app-text b { display: block; font-size: 15px; font-weight: 600; }
-    .app-text small { font-size: 13px; color: var(--ink-3); }
-    /* Green, because in Stremio green is the install-and-play colour. */
-    .app-add {
-      flex: 0 0 auto; padding: var(--s1) var(--s4); border-radius: var(--r-pill);
-      background: var(--action); color: var(--action-ink);
-      font-size: 14px; font-weight: 700; transition: background-color .15s;
-    }
-    .app:hover .app-add { background: var(--action-hi); }
-    .aside { margin: var(--s4) 0 0; font-size: 14px; color: var(--ink-3); max-width: 62ch; }
-    .aside b { color: var(--ink-2); font-weight: 600; }
-    .aside + .aside { margin-top: var(--s2); }
-    .aside a { color: var(--ink); text-underline-offset: 3px; }
-    .aside a:hover { color: var(--accent-ink); }
-
-    /* The same line, once a tap on an app row opened nothing. */
-    .get.missed {
-      display: flex; align-items: center; gap: var(--s2) var(--s3); flex-wrap: wrap;
-      padding: var(--s3) var(--s4); border-radius: var(--r); background: var(--surface-hi);
-    }
-    .get.missed .sep, .get.missed a:not(.pick) { display: none; }
-    .get.missed a.pick {
-      padding: var(--s2) var(--s5); border-radius: var(--r-pill);
-      background: var(--action); color: var(--action-ink); font-weight: 700; text-decoration: none;
-    }
-    .get.missed a.pick:hover { background: var(--action-hi); }
-
-    /* ---------- what's new ---------- */
-    .notes { margin-top: var(--s5); max-width: 70ch; }
-    .notes[hidden] { display: none; }
-    .notes summary {
-      cursor: pointer; list-style: none; user-select: none;
-      display: inline-flex; align-items: center; gap: var(--s2);
-      font-size: 14px; font-weight: 500; color: var(--ink-2);
-      transition: color .15s;
-    }
-    .notes summary::-webkit-details-marker { display: none; }
-    .notes summary:hover { color: var(--ink); }
-    .notes summary .tri {
-      width: 0; height: 0; flex: 0 0 auto;
-      border-left: 5px solid currentColor;
-      border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-      transition: transform .15s ease;
-    }
-    .notes[open] summary { color: var(--ink); }
-    .notes[open] summary .tri { transform: rotate(90deg); }
-    .notes-body {
-      margin: var(--s3) 0 0; padding: var(--s5);
-      background: var(--well); border-radius: var(--r);
-      font-size: 14px; line-height: 1.7; color: var(--ink-2);
-      white-space: pre-wrap; word-wrap: break-word;
-      max-height: 280px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    }
-
-    /* ---------- releases ---------- */
-    .releases { margin-top: var(--s9); }
-    .releases > h2 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -0.02em; }
-    .releases > p { max-width: 64ch; margin: var(--s3) 0 var(--s6); font-size: 15px; color: var(--ink-2); }
-    .vgroup { margin-bottom: var(--s7); }
-    .vgroup:last-child { margin-bottom: 0; }
-    .vgroup h3 { margin: 0 0 var(--s3); font-size: 15px; font-weight: 600; color: var(--ink-2); }
-    .vt-scroll {
-      min-width: 0; max-width: 100%;
-      overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
-      background: var(--surface); border-radius: var(--r);
-    }
-    table.vt { width: 100%; border-collapse: collapse; font-size: 14px; }
-    .vt th {
-      text-align: start; font-weight: 500; font-size: 13px; color: var(--ink-3);
-      padding: var(--s3) var(--s5); border-bottom: 1px solid var(--hairline);
-      white-space: nowrap;
-    }
-    .vt td {
-      padding: var(--s3) var(--s5); border-bottom: 1px solid var(--hairline);
-      white-space: nowrap; vertical-align: baseline;
-    }
-    .vt tbody tr:last-child td { border-bottom: none; }
-    .vt .num { text-align: end; }
-    .vt .ver { font-weight: 600; font-variant-numeric: tabular-nums; }
-    /* Unbreakable, so where the version cell is allowed to wrap, whole
-       tokens move to the next line — never "build" away from its number. */
-    .vt .build { color: var(--ink-3); font-weight: 400; white-space: nowrap; margin-inline-start: var(--s1); }
-    .vt .dim { color: var(--ink-2); }
-    .now {
-      margin-inline-start: var(--s2); padding: 1px var(--s2);
-      border-radius: var(--r-pill); background: var(--accent-wash);
-      color: var(--accent-ink); font-size: 12px; font-weight: 600;
-    }
-
-    /* Rows whose build has a changelog expand to show it. */
-    .vt tr.has-notes { cursor: pointer; }
-    .vt tr.has-notes:hover td { background: rgba(255, 255, 255, 0.04); }
-    .row-toggle { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-    .tri-row {
-      display: inline-block; width: 0; height: 0;
-      margin-inline-end: var(--s2); vertical-align: 1px;
-      border-left: 5px solid var(--ink-3);
-      border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-      transition: transform .15s ease, border-left-color .15s ease;
-    }
-    .vt tr.has-notes:hover .tri-row { border-left-color: var(--ink); }
-    .vt tr.open .tri-row { transform: rotate(90deg); border-left-color: var(--accent-ink); }
-    tr[hidden] { display: none; }
-    .notes-row td { padding: 0; background: var(--well); white-space: normal; }
-    .notes-row:hover td { background: var(--well); }
-    .notes-wrap { position: relative; }
-    /* Only added once we know the text really is clipped, so a short
-       changelog never gets a fade over nothing. */
-    .notes-wrap.clipped::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px;
-      background: linear-gradient(rgba(0, 0, 0, 0), rgba(5, 4, 12, 0.85));
-      pointer-events: none;
-    }
-    .notes-box {
-      padding: var(--s5) var(--s5) var(--s6);
-      font-size: 13.5px; line-height: 1.7; color: var(--ink-2);
-      white-space: pre-wrap; word-wrap: break-word;
-      max-height: 240px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    }
-    /* A filled pill on every one of a dozen rows reads as noise. The
-       download is a quiet text link; the row's own hover carries it. */
-    .vt a.dl {
-      /* A finger-sized target that leaves the row height alone. */
-      display: inline-block; padding: 14px 0; margin: -14px 0;
-      color: var(--ink-2); text-decoration: none; font-weight: 500;
-      transition: color .15s;
-    }
-    .dl-short { display: none; }
-    .vt a.dl:hover { color: var(--accent-ink); text-decoration: underline; }
-    .sha {
-      font-family: var(--mono); font-size: 13px; color: var(--ink-3);
-      cursor: pointer; border: 0; background: none; padding: 0;
-      transition: color .15s;
-    }
-    .sha:hover { color: var(--ink); }
-    .sha.done { color: var(--action); }
-    .loading { color: var(--ink-3); font-size: 15px; padding: var(--s5); }
-
-    /* ---------- footer ---------- */
-    footer { margin-top: var(--s9); padding-top: var(--s5); border-top: 1px solid var(--hairline);
-             color: var(--ink-3); font-size: 14px; }
-    footer p { max-width: 72ch; margin: 0 0 var(--s3); }
-    footer p:last-child { margin-bottom: 0; }
-    footer code { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
-    footer a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--hairline); }
-    footer a:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
-
-    /* ---------- language picker ---------- */
-    /* Sits in the masthead beside the GitHub link and is built from the same
-       pill that link uses, so it reads as part of that row rather than a
-       control bolted on. The menu takes Stremio's modal colour, the one
-       surface in their palette meant to float above the backdrop. A native
-       <select> was the other option, but its menu is drawn by the operating
-       system and lands on this page as a pale rectangle. */
-    .masthead-end { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+    .ghlink:hover, .langpick-btn:hover,
+    .langpick-btn[aria-expanded="true"] { background: var(--fill); color: var(--ink); }
+    .ghlink svg, .globe { width: 18px; height: 18px; flex: 0 0 auto; }
 
     .langpick { position: relative; }
-    .langpick-btn {
-      display: inline-flex; align-items: center; gap: var(--s2);
-      font-family: var(--text); font-size: 14px; font-weight: 500;
-      color: var(--ink-2); background: var(--surface);
-      border: 0; border-radius: var(--r-pill);
-      padding: var(--s2) var(--s4); cursor: pointer;
-      transition: background-color .15s, color .15s;
-    }
-    .langpick-btn:hover,
-    .langpick-btn[aria-expanded="true"] { background: var(--surface-hi); color: var(--ink); }
-    .langpick-btn .globe { width: 15px; height: 15px; flex: 0 0 auto; opacity: .75; }
-    .langpick-btn:hover .globe,
-    .langpick-btn[aria-expanded="true"] .globe { opacity: 1; }
-    .langpick-chev {
-      width: 0; height: 0; flex: 0 0 auto; opacity: .7;
-      border-left: 4px solid transparent; border-right: 4px solid transparent;
-      border-top: 5px solid currentColor;
-      transition: transform .15s ease;
-    }
-    .langpick-btn[aria-expanded="true"] .langpick-chev { transform: rotate(180deg); }
-
     .langpick-menu {
-      position: absolute; z-index: 30;
-      top: calc(100% + var(--s2)); inset-inline-end: 0;
-      margin: 0; padding: var(--s1); list-style: none;
-      min-width: 172px;
-      background: var(--stremio-modal);
-      border: 1px solid var(--hairline); border-radius: var(--r);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-      animation: langpop .14s ease-out;
+      position: absolute; z-index: 30; top: calc(100% + 8px); inset-inline-end: 0;
+      margin: 0; padding: 6px; list-style: none; min-width: 184px;
+      background: #17142b; border-radius: 16px;
+      box-shadow: 0 0 0 1px var(--line), 0 20px 50px rgba(0, 0, 0, .6);
+      transform-origin: top; animation: langpop .16s var(--ease);
     }
     .langpick-menu[hidden] { display: none; }
-    @keyframes langpop {
-      from { opacity: 0; transform: translateY(-5px); }
-      to   { opacity: 1; transform: none; }
-    }
-    .langpick-menu li { margin: 0; }
+    @keyframes langpop { from { opacity: 0; transform: scaleY(.94); } }
     .langpick-opt {
-      display: flex; align-items: center; gap: var(--s3); width: 100%;
-      font-family: var(--text); font-size: 14px; font-weight: 500;
-      color: var(--ink-2); text-align: start;
-      background: none; border: 0; cursor: pointer;
-      padding: var(--s2) var(--s3); border-radius: var(--r-sm);
-      transition: background-color .12s, color .12s;
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 8px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 500; color: var(--ink-2); text-align: start;
     }
-    .langpick-opt:hover { background: var(--surface-hi); color: var(--ink); }
-    /* The tick keeps its place in the layout and is only made invisible, so
-       the labels don't shift sideways as the selection moves. */
+    .langpick-opt:hover { background: var(--fill); color: var(--ink); }
     .langpick-opt .tick {
-      width: 11px; height: 6px; flex: 0 0 auto;
-      margin-inline-start: auto; visibility: hidden;
+      width: 11px; height: 6px; margin-inline-start: auto; visibility: hidden;
       border-left: 2px solid currentColor; border-bottom: 2px solid currentColor;
       transform: rotate(-45deg) translate(1px, -2px);
     }
-    .langpick-opt[aria-selected="true"] { color: var(--accent-ink); }
+    .langpick-opt[aria-selected="true"] { color: var(--lilac); }
     .langpick-opt[aria-selected="true"] .tick { visibility: visible; }
 
-    /* ---------- right to left ---------- */
-    /* The two arrows are the only things that actually have a handedness;
-       everything else above is written with logical properties. */
-    [dir="rtl"] .tri,
-    [dir="rtl"] .tri-row { transform: rotate(180deg); }
-    [dir="rtl"] .notes[open] summary .tri,
-    [dir="rtl"] .vt tr.open .tri-row { transform: rotate(90deg); }
+    /* ---------- hero ---------- */
+    .hero {
+      position: relative;
+      display: grid; align-items: center; column-gap: 24px;
+      grid-template-columns: minmax(0, 29rem) minmax(0, 1fr);
+      grid-template-areas: "title stage" "pick stage" "lead stage";
+      grid-template-rows: 1fr auto 1fr;
+      min-height: 700px; padding: 8px 0 64px;
+    }
+    /* Full bleed, so the light is never cut off by the column. */
+    #light {
+      position: absolute; top: -90px; left: 50%; z-index: 0;
+      width: 100vw; height: calc(100% + 180px); transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      grid-area: title; align-self: end; position: relative; z-index: 1; margin: 0;
+      font-size: clamp(36px, 4.5vw, 58px); font-weight: 600;
+      line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance;
+    }
+    .pick { grid-area: pick; position: relative; z-index: 1; margin: 32px 0; }
+    .about { grid-area: lead; align-self: start; position: relative; z-index: 1; }
+    .lead { margin: 0; max-width: 46ch; color: var(--ink-2); }
+    .freshness { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; font-size: 14px; color: var(--ink-3); }
+    /* Filled when the updater is on schedule, hollow when it has missed a
+       cycle, red when it looks stopped. */
+    .freshness .mark { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--ok); }
+    .freshness .mark.warn { background: transparent; box-shadow: inset 0 0 0 2px var(--caution); }
+    .freshness .mark.stale { background: var(--fault); }
+    .freshness.stale { color: var(--fault); }
 
-    /* Plus Jakarta Sans carries no Arabic, and the tight tracking the Latin
-       headings ask for breaks Arabic letter joins. Both are set for that
-       one language rather than for the right-to-left direction. */
+    /* ---------- platform switch ---------- */
+    /* Appears twice, above the screen and above the release list; both
+       drive the same state. */
+    .switch {
+      position: relative; display: inline-grid; grid-template-columns: 1fr 1fr;
+      padding: 4px; border-radius: 26px; background: var(--fill); isolation: isolate;
+    }
+    .switch::before {
+      content: ""; position: absolute; z-index: -1; inset-block: 4px; inset-inline-start: 4px;
+      width: calc(50% - 4px); border-radius: 22px; background: var(--violet);
+      transition: inset-inline-start var(--morph) var(--ease);
+    }
+    [data-platform="tvos"] .switch::before { inset-inline-start: 50%; }
+    .switch button {
+      min-height: 44px; padding: 0 22px; border-radius: 22px;
+      font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap;
+      transition: color .2s;
+    }
+    .switch button:hover, .switch button[aria-pressed="true"] { color: #fff; }
+
+    /* ---------- lamp and screen ---------- */
+    /* Kept left to right in every language: the play mark points right, so
+       that is the way its light has to go. */
+    .stage {
+      grid-area: stage; position: relative; z-index: 1; direction: ltr;
+      display: flex; align-items: center; justify-content: space-between;
+      padding-inline-start: 24px;
+    }
+    .lamp {
+      width: 104px; height: 104px; flex: 0 0 auto; display: block;
+      filter: drop-shadow(0 0 28px rgba(123, 91, 245, .75));
+    }
+    .screen {
+      position: relative; flex: 0 0 auto; overflow: hidden;
+      width: 336px; height: 600px; border-radius: 48px;
+      background: linear-gradient(100deg, #2c2166 0%, #18143a 42%, #110f22 100%);
+      box-shadow: 0 0 0 1px rgba(190, 175, 255, .38), 0 0 0 7px #08070c,
+                  0 0 0 8px rgba(255, 255, 255, .14), 0 0 110px rgba(86, 54, 255, .38);
+      transition: width var(--morph) var(--ease), height var(--morph) var(--ease),
+                  border-radius var(--morph) var(--ease);
+      animation: lit 1.1s .25s both ease-out;
+    }
+    .screen.still { transition: none; }
+    @keyframes lit { from { filter: brightness(.25); } }
+    /* The television: 16:9 (set in fitScreen), a thin frame, and a stand. */
+    [data-platform="tvos"] .screen {
+      width: 540px; border-radius: 10px;
+      box-shadow: 0 0 0 1px rgba(190, 175, 255, .3), 0 0 0 5px #08070c,
+                  0 0 0 6px rgba(255, 255, 255, .2), 0 0 130px rgba(86, 54, 255, .5);
+    }
+    .set { position: relative; flex: 0 0 auto; }
+    .stand {
+      position: absolute; top: calc(100% + 6px); left: 50%; width: 220px; height: 34px; margin-left: -110px;
+      background:
+        linear-gradient(#35324a, #1b1928) 50% 100% / 100% 5px no-repeat,
+        linear-gradient(90deg, #14121e, #2b283d 50%, #14121e) 50% 0 / 64px 30px no-repeat;
+      border-radius: 0 0 4px 4px; transform-origin: top;
+      transition: transform .45s .25s var(--ease), opacity .2s .25s;
+    }
+    /* Light from the picture on the surface it stands on. */
+    .stand::after {
+      content: ""; position: absolute; top: 100%; left: 50%; width: 520px; height: 46px; margin-left: -260px;
+      background: radial-gradient(50% 100% at 50% 0, rgba(110, 82, 255, .34), transparent);
+    }
+    [data-platform="ios"] .stand { transform: scaleY(0); opacity: 0; transition-delay: 0s; }
+    .under {
+      position: absolute; top: calc(100% + 62px); left: 0; width: 100%;
+      transition: opacity .3s .3s, visibility 0s .3s;
+    }
+    html[dir="rtl"] .under { direction: rtl; }
+    [data-platform="ios"] .under { opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s; }
+    .under .source { margin-top: 14px; padding-top: 0; border-top: 0; }
+    .under .urlrow { padding: 5px; padding-inline-start: 16px; border-radius: 23px; background: var(--fill); }
+    .under .aside { margin-top: 10px; }
+    .under .get { margin-top: 0; }
+    .screen::before {
+      content: ""; position: absolute; top: 12px; left: 50%; width: 92px; height: 26px;
+      margin-left: -46px; border-radius: 13px; background: #08070c;
+      transition: transform .4s var(--ease);
+    }
+    [data-platform="tvos"] .screen::before { transform: translateY(-44px); }
+
+    html[dir="rtl"] .panel { direction: rtl; }
+    .panel {
+      position: absolute; top: 0; left: 50%; width: 336px; margin-left: -168px;
+      padding: 58px 22px 26px;
+      transition: opacity .3s .25s, visibility 0s .25s;
+    }
+    /* Set like a tvOS page: large type, one focused row, and the mark
+       cropped big in the corner as the artwork. */
+    #card-tvos {
+      display: flex; flex-direction: column; min-height: 304px;
+      width: 540px; margin-left: -270px; padding: 34px 36px 30px;
+    }
+    #card-tvos::before {
+      content: ""; position: absolute; z-index: -1; top: -96px; right: -70px; width: 300px; height: 300px;
+      border-radius: 22px; transform: rotate(45deg);
+      background: linear-gradient(90deg, rgba(123, 91, 245, .75), rgba(17, 85, 217, .5));
+      -webkit-mask: linear-gradient(0deg, transparent, #000); mask: linear-gradient(0deg, transparent, #000);
+    }
+    #card-tvos h2 { font-size: 40px; line-height: 1.1; }
+    #card-tvos .listing p { font-size: 17px; }
+    #card-tvos .spec { justify-content: flex-start; gap: 32px; margin: auto 0 18px; }
+    #card-tvos .spec dt { color: var(--ink-2); }
+    /* White and lifted is how tvOS marks the row in focus. */
+    #card-tvos .app { background: #fff; color: var(--room); border-radius: 14px; box-shadow: 0 14px 34px rgba(0, 0, 0, .45); transition: transform .25s var(--ease); }
+    #card-tvos .app:hover { transform: scale(1.02); }
+    #card-tvos .app small { color: #57516b; }
+    #card-tvos .app-add { background: #6a48ec; color: #fff; }
+    [data-platform="ios"] #card-tvos, [data-platform="tvos"] #card-ios {
+      opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s;
+    }
+
+    .listing h2 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
+    .listing p { margin: 4px 0 0; font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+
+    .spec { display: flex; justify-content: space-between; gap: 12px; margin: 20px 0; }
+    .spec dt { font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+    .spec dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .app {
+      display: flex; align-items: center; gap: 12px; padding: 10px;
+      border-radius: 18px; background: var(--fill);
+      color: var(--ink); text-decoration: none; transition: background-color .15s;
+    }
+    .app + .app { margin-top: 8px; }
+    .app:hover { background: var(--fill-hi); }
+    .app img { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 10px; }
+    .app-text { flex: 1; min-width: 0; line-height: 1.35; }
+    .app-text b { display: block; font-size: 15px; font-weight: 600; }
+    .app-text small { display: block; font-size: 12.5px; color: var(--ink-2); }
+    .app-add {
+      flex: 0 0 auto; padding: 6px 16px; border-radius: 17px;
+      background: #fff; color: var(--room); font-size: 14px; font-weight: 700;
+      transition: transform .15s;
+    }
+    .app:active .app-add { transform: scale(.94); }
+
+    .aside { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
+    .aside b { font-weight: 500; }
+    .aside a { color: var(--ink); text-underline-offset: 3px; }
+    /* The same line, once a tap on an app row opened nothing. */
+    .get.missed { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .get.missed .sep, .get.missed a:not(.pick) { display: none; }
+    .get.missed a.pick {
+      padding: 7px 16px; border-radius: 17px; background: var(--violet);
+      color: #fff; font-size: 14px; font-weight: 600; text-decoration: none;
+    }
+
+    .source { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .source-label { margin: 0 0 6px; font-size: 12px; color: var(--ink-3); }
+    .urlrow { display: flex; align-items: center; gap: 8px; }
+    .url {
+      flex: 1; min-width: 0; direction: ltr; text-align: left;
+      font-family: var(--mono); font-size: 12px; color: var(--ink);
+      white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+      -webkit-mask: linear-gradient(90deg, #000 86%, transparent);
+              mask: linear-gradient(90deg, #000 86%, transparent);
+      padding-right: 24px;
+    }
+    .url::-webkit-scrollbar { display: none; }
+    .copy {
+      flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 18px;
+      background: var(--fill-hi); font-size: 13px; font-weight: 600;
+      transition: background-color .15s, color .15s;
+    }
+    .copy:hover { background: rgba(255, 255, 255, .2); }
+    .copy.done { background: #fff; color: var(--room); }
+
+    /* ---------- releases ---------- */
+    /* Laid out like a season of episodes in the app. */
+    .releases { position: relative; z-index: 1; max-width: 860px; margin: 56px auto 0; }
+    .releases-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
+    .releases h2 { margin: 0; font-size: clamp(26px, 3.4vw, 34px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+    .releases-lead { max-width: 62ch; margin: 12px 0 24px; font-size: 15px; color: var(--ink-3); }
+    .rels { margin: 0; padding: 0; list-style: none; }
+    [data-platform="ios"] .rels[data-for="tvos"], [data-platform="tvos"] .rels[data-for="ios"] { display: none; }
+    .rel { border-top: 1px solid var(--line); }
+    .rel-row {
+      display: grid; align-items: center; gap: 0 24px;
+      grid-template-columns: minmax(0, 1fr) 7.5rem 5rem auto;
+      padding: 14px 0; cursor: pointer;
+    }
+    .rel-main { min-width: 0; text-align: start; }
+    .rel-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+    .rel-name b { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; transition: color .15s; }
+    .rel-row:hover b, .rel.open b { color: var(--lilac); }
+    .build { font-size: 14px; color: var(--ink-3); }
+    .now { font-size: 13px; font-weight: 600; color: var(--lilac); }
+    .rel-peek {
+      display: block; font-size: 14px; line-height: 1.5; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rel.open .rel-peek { display: none; }
+    .rel-date, .rel-size { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rel-size { text-align: end; }
+    .dl {
+      display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px;
+      border-radius: 20px; background: var(--fill); color: var(--ink);
+      font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap;
+      transition: background-color .15s, color .15s;
+    }
+    .dl:hover { background: #fff; color: var(--room); }
+    .dl-short { display: none; }
+    .rel-body {
+      display: grid; grid-template-rows: 0fr; visibility: hidden;
+      transition: grid-template-rows .35s var(--ease), visibility 0s .35s;
+    }
+    .rel.open .rel-body { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+    .rel-body > div { overflow: hidden; min-height: 0; }
+    .rel-notes {
+      max-width: 68ch; margin: 0 0 20px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2);
+      white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .rel-sha { margin: 0 0 24px; font-size: 13px; color: var(--ink-3); }
+    .sha {
+      display: block; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: var(--ink-2);
+      text-align: start; overflow-wrap: anywhere; direction: ltr;
+    }
+    .sha:hover, .sha.done { color: var(--lilac); }
+    .sha:focus-visible { outline-offset: -2px; }
+    .loading { color: var(--ink-3); font-size: 15px; padding: 24px 0; }
+
+    footer { position: relative; max-width: 860px; margin: 72px auto 0; color: var(--ink-3); font-size: 14px; }
+    footer p { max-width: 72ch; margin: 0 0 12px; }
+    footer code { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+    footer a { color: var(--ink-2); text-underline-offset: 3px; }
+    footer a:hover { color: var(--lilac); }
+
+    /* ---------- scripts other than Latin ---------- */
+    /* Plus Jakarta Sans has neither Arabic nor the Russian alphabet (its
+       cyrillic-ext subset starts at U+0460). Tight tracking would also
+       break the joins between Arabic letters. */
     html[lang="ar"] {
       --text: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Geeza Pro",
               "Segoe UI", system-ui, sans-serif;
     }
-    /* Persian leads with the same face, but falls back through the fonts a
-       Persian reader's machine is likely to have rather than the Arabic
-       ones — Tahoma is what Windows has been shipping Persian in for
-       twenty years. */
     html[lang="fa"] {
       --text: "IBM Plex Sans Arabic", "Vazirmatn", Tahoma, "Geeza Pro",
               system-ui, sans-serif;
     }
-    /* Tight tracking breaks the joins in any Arabic-script language, so
-       this hangs off the direction now that two languages want it. */
-    [dir="rtl"] .hero h1,
-    [dir="rtl"] .releases > h2,
-    [dir="rtl"] .panel-head h2,
-    [dir="rtl"] .vnum,
-    [dir="rtl"] .ident .name { letter-spacing: normal; }
-    [dir="rtl"] .hero { max-width: 52ch; }
-
-    /* Plus Jakarta Sans ships a subset called cyrillic-ext, which is easy to
-       misread as Cyrillic support: it starts at U+0460 and so carries none of
-       the Russian alphabet (U+0410-044F). Russian was therefore being drawn
-       in whatever sans the reader's system happened to supply. Manrope is the
-       closest match to Jakarta's geometric-humanist shapes that has real
-       Cyrillic, and it is listed after Jakarta rather than before it so the
-       Latin words threaded through the page — Stremio, iPhone, AltStore —
-       keep the same face they have everywhere else. */
     html[lang="ru"] {
       --text: "Plus Jakarta Sans", "Manrope", ui-sans-serif, -apple-system,
               BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
+    [dir="rtl"] :is(h1, h2, b) { letter-spacing: normal !important; }
+    [dir="rtl"] .hero h1 { line-height: 1.25; }
 
-    /* ---------- narrow screens ---------- */
-    @media (max-width: 720px) {
-      .page { padding: 0 var(--s4) var(--s7); }
-      .masthead { gap: var(--s3); }
-      /* The masthead wraps here, which puts the picker at the left edge of
-         its row. A menu anchored to the button's right edge then opens
-         leftwards and off the screen — and because the root clips
-         horizontal overflow, it is silently cut rather than scrollable.
-         Anchor it to the start edge instead, where it has the whole width
-         to open into. */
-      .langpick-menu { inset-inline-end: auto; inset-inline-start: 0; }
-      .hero { padding: var(--s6) 0 var(--s7); }
-      .hero .lead { font-size: 17px; }
-      .panel { padding: var(--s5); }
-      .stand { gap: var(--s4) var(--s5); }
-      .spec { gap: var(--s5); }
-      .apps { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
-      .releases { margin-top: var(--s8); }
-      footer { margin-top: var(--s8); }
-      /* Fit the release list on a phone with no horizontal scrolling at
-         all: drop the redundant "App" column (named in the panels above)
-         and the fingerprint column (a desktop verification concern — the
-         hashes stay in the JSON), and tighten the remaining cells. */
-      .vt th, .vt td { padding: var(--s3) var(--s2); font-size: 13px; }
-      .vt th:nth-child(2), .vt td:nth-child(2),
-      .vt th:nth-child(5), .vt td:nth-child(5) { display: none; }
-      /* "2.1.3 build 28 now" on one line is the widest thing in the list and
-         pushed the other columns past a 375px phone. Let this one cell wrap
-         so the marker sits under its version instead. */
-      .vt td.ver { white-space: normal; }
-      /* "Descargar IPA" and its like don't fit beside the other columns. */
+    @media (min-width: 1081px) and (max-width: 1260px) {
+      .hero { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); }
+      .hero h1 { font-size: 42px; }
+      [data-platform="tvos"] .screen { width: 440px; }
+      #card-tvos { width: 440px; margin-left: -220px; min-height: 248px; padding: 24px 26px; }
+      #card-tvos h2 { font-size: 34px; }
+      #card-tvos .spec { margin-bottom: 14px; }
+    }
+
+    /* ---------- stacked: the light falls from above ---------- */
+    @media (max-width: 1080px) {
+      .hero {
+        display: flex; flex-direction: column; align-items: center; text-align: center;
+        min-height: 0; padding: 24px 0 24px;
+      }
+      .hero h1 { align-self: center; max-width: 15em; }
+      .pick { margin: 24px 0; }
+      .stage { flex-direction: column; justify-content: flex-start; gap: 84px; padding: 0; width: 100%; }
+      .lamp { width: 72px; height: 72px; }
+      .set { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: start; }
+      .screen { max-width: calc(100% - 16px); }
+      .stand { position: relative; top: 6px; left: 0; margin-left: 0; }
+      .stand::after { width: 100vw; margin-left: -50vw; }
+      .under { position: static; width: 540px; max-width: calc(100% - 16px); margin-top: 44px; }
+      [data-platform="ios"] :is(.stand, .under) { display: none; }
+      .panel, #card-tvos { left: 0; width: 100%; margin-left: 0; }
+      .about { align-self: center; margin-top: 48px; }
+      .freshness { justify-content: center; }
+      .releases { margin-top: 64px; }
+    }
+    @media (max-width: 640px) {
+      .page { padding: 0 20px 56px; }
+      .masthead { padding: 12px 0; }
+      .ident { flex-direction: column; }
+      .ident .kind { font-size: 13px; }
+      .masthead-end { gap: 0; margin-inline-end: -12px; }
+      .ghlink, .langpick-btn { min-width: 44px; min-height: 44px; padding: 0 12px; }
+      .ghlink span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .hero { padding-top: 16px; }
+      .hero h1 { font-size: clamp(30px, 9vw, 40px); }
+      .pick { margin: 20px 0 16px; }
+      .stage { gap: 64px; }
+      .lamp { width: 64px; height: 64px; }
+      /* Everything on the television gives a little, so it stays wide. The
+         platform line goes: the switch right above says the same. */
+      [data-platform="tvos"] .screen { max-width: calc(100% - 4px); }
+      #card-tvos { min-height: auto; aspect-ratio: 16 / 9; padding: 16px; }
+      #card-tvos .listing p { display: none; }
+      #card-tvos .app { padding: 7px; border-radius: 12px; }
+      #card-tvos .app img { width: 36px; height: 36px; border-radius: 9px; }
+      #card-tvos .app small { font-size: 12px; line-height: 1.3; }
+      #card-tvos::before { top: -90px; right: -80px; width: 220px; height: 220px; }
+      #card-tvos h2 { font-size: 26px; }
+      #card-tvos .spec { gap: 20px; margin: auto 0 10px; padding-top: 8px; }
+      .stand { width: 150px; height: 26px; background-size: 100% 4px, 44px 23px; }
+      .lead { font-size: 15px; }
+      .releases-head .switch { width: 100%; }
+      .switch button { padding: 0 16px; }
+      .rel-row { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; }
+      .rel-main { grid-column: 1; }
+      .rel-date { grid-column: 1; grid-row: 2; font-size: 13px; color: var(--ink-3); }
+      .rel-size { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--ink-3); text-align: center; }
+      .dl { grid-column: 2; grid-row: 1; justify-content: center; }
       .dl-long { display: none; }
       .dl-short { display: inline; }
-      .now { display: inline-block; margin: var(--s1) 0 0; }
+    }
+
+    @media (max-width: 350px) {
+      .page { padding-inline: 14px; }
+      .panel, #card-tvos { padding-inline: 14px; }
+      .spec { gap: 8px; }
+      .spec dd { font-size: 12.5px; }
+      .app { gap: 10px; }
+      .app img { width: 36px; height: 36px; }
+      .app-add { padding-inline: 12px; font-size: 13px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+      *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
     }
   </style>
 </head>
-<body>
+<body data-platform="ios">
   <div class="page">
     <header class="masthead">
       <div class="ident">
-        <img class="mark" src="stremio-icon.svg" alt="" width="32" height="32" />
         <span class="name">stremio&#8209;altstore</span>
         <span class="kind" data-i18n="ident.kind">Unofficial source</span>
       </div>
 
       <div class="masthead-end">
-        <!-- A custom listbox rather than a <select>: the native control draws
-             its menu with the operating system's own chrome, which on this
-             backdrop reads as a light grey rectangle dropped onto the page.
-             Button + listbox, with the keyboard behaviour written out. -->
+        <!-- A custom listbox rather than a <select>, whose menu the operating
+             system draws as a pale rectangle on this page. -->
         <div class="langpick" id="langpick">
           <button type="button" class="langpick-btn" id="langpick-btn"
                   aria-haspopup="listbox" aria-expanded="false" aria-controls="langpick-menu">
@@ -555,128 +501,135 @@
               <path d="M3 12h18" />
               <path d="M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z" />
             </svg>
-            <span class="langpick-cur" id="langpick-cur">English</span>
-            <span class="langpick-chev" aria-hidden="true"></span>
+            <span id="langpick-cur">English</span>
           </button>
           <ul class="langpick-menu" id="langpick-menu" role="listbox" hidden></ul>
         </div>
 
-        <a class="ghlink" href="https://github.com/gorlev/stremio-altstore"
-           data-i18n="nav.github">Source on GitHub</a>
+        <a class="ghlink" href="https://github.com/gorlev/stremio-altstore">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span data-i18n="nav.github">Source on GitHub</span>
+        </a>
       </div>
     </header>
 
+    <main>
     <section class="hero">
+      <canvas id="light" aria-hidden="true"></canvas>
+
       <h1 data-i18n="hero.h1">Stremio on your iPhone, iPad and Apple TV</h1>
-      <p class="lead" data-i18n="hero.lead">Stremio builds these apps and serves them from its own
-         servers, but they aren't on the App Store right now. This source mirrors every
-         build and re-checks it every six hours, so your signing app picks up a new
-         release the day it ships.</p>
-      <p class="freshness" id="freshness" data-i18n-title="fresh.title">
-        <span class="mark" id="freshness-dot"></span>
-        <span id="freshness-text" data-i18n="fresh.static">Checked every six hours</span>
-      </p>
+
+      <div class="pick">
+        <div class="switch" role="group">
+          <button type="button" data-pick="ios" aria-pressed="true" data-i18n="ios.h2">iPhone &amp; iPad</button>
+          <button type="button" data-pick="tvos" aria-pressed="false" data-i18n="tvos.h2">Apple TV</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <img class="lamp" id="lamp" src="stremio-icon.svg" alt="" width="104" height="104" />
+
+        <div class="set">
+        <div class="screen still" id="screen">
+          <article class="panel" id="card-ios">
+            <header class="listing">
+              <h2>Stremio <span id="latest-ios"></span></h2>
+              <p data-i18n="ios.h2">iPhone &amp; iPad</p>
+            </header>
+            <dl class="spec">
+              <div><dt data-i18n="spec.build">Build</dt><dd id="build-ios">&mdash;</dd></div>
+              <div><dt data-i18n="spec.released">Released</dt><dd id="date-ios">&mdash;</dd></div>
+              <div><dt data-i18n="spec.size">Size</dt><dd id="size-ios">&mdash;</dd></div>
+            </dl>
+
+            <a class="app" id="alt-ios" data-i18n-label="action.addAlt" aria-label="Add to AltStore">
+              <img src="altstore-icon.png" alt="" width="44" height="44" />
+              <span class="app-text"><b>AltStore</b><small data-i18n="ios.h2">iPhone &amp; iPad</small></span>
+              <span class="app-add" data-i18n="action.add">Add</span>
+            </a>
+            <a class="app" id="preen-ios" data-i18n-label="action.addPreen" aria-label="Add to Preen">
+              <img src="preen-icon.png" alt="" width="44" height="44" />
+              <span class="app-text"><b>Preen</b><small data-i18n="app.preenOn">iPhone, iPad &amp; Mac</small></span>
+              <span class="app-add" data-i18n="action.add">Add</span>
+            </a>
+            <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
+               <a href="https://altstore.io" data-app="altstore">AltStore</a><span class="sep">, </span><a href="https://getpreen.app/" data-app="preen">Preen</a></p>
+
+            <div class="source">
+              <p class="source-label" data-i18n="source.label">Source URL</p>
+              <div class="urlrow">
+                <div class="url" id="url-ios"></div>
+                <button type="button" class="copy" data-copy="url-ios" data-i18n="action.copy">Copy</button>
+              </div>
+              <p class="aside"><b data-i18n="aside.ios.lead">Using SideStore, Feather, ESign or Scarlet?</b>
+                 <span data-i18n="aside.ios.rest">Paste the URL above into the app's Sources screen.</span></p>
+            </div>
+          </article>
+
+          <article class="panel" id="card-tvos">
+            <header class="listing">
+              <h2>Stremio <span id="latest-tvos"></span></h2>
+              <p data-i18n="tvos.h2">Apple TV</p>
+            </header>
+            <dl class="spec">
+              <div><dt data-i18n="spec.build">Build</dt><dd id="build-tvos">&mdash;</dd></div>
+              <div><dt data-i18n="spec.released">Released</dt><dd id="date-tvos">&mdash;</dd></div>
+              <div><dt data-i18n="spec.size">Size</dt><dd id="size-tvos">&mdash;</dd></div>
+            </dl>
+
+            <!-- Only Preen here: the AltStore and SideStore links would open the
+                 phone's app, which cannot install a tvOS build. -->
+            <a class="app" id="preen-tvos" data-i18n-label="action.addPreen" aria-label="Add to Preen">
+              <img src="preen-icon.png" alt="" width="44" height="44" />
+              <span class="app-text"><b>Preen</b><small data-i18n="app.macToTv">From your Mac to Apple TV</small></span>
+              <span class="app-add" data-i18n="action.add">Add</span>
+            </a>
+          </article>
+        </div>
+        <div class="stand" aria-hidden="true"></div>
+        <div class="under" id="under-tvos">
+            <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
+               <a href="https://getpreen.app/" data-app="preen">Preen</a></p>
+
+            <div class="source">
+              <p class="source-label" data-i18n="source.label">Source URL</p>
+              <div class="urlrow">
+                <div class="url" id="url-tvos"></div>
+                <button type="button" class="copy" data-copy="url-tvos" data-i18n="action.copy">Copy</button>
+              </div>
+              <p class="aside"><b data-i18n="aside.mac.lead">Installing from a Mac?</b>
+                 <span data-i18n="aside.mac.rest">Preen adds this source and installs Stremio on
+                 your Apple TV over the network.</span></p>
+            </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="about">
+        <p class="lead" data-i18n="hero.lead">Stremio builds these apps and serves them from its own
+           servers, but they aren't on the App Store right now. This source mirrors every
+           build and re-checks it every six hours, so your signing app picks up a new
+           release the day it ships.</p>
+        <p class="freshness" id="freshness" data-i18n-title="fresh.title">
+          <span class="mark" id="freshness-dot"></span>
+          <span id="freshness-text" data-i18n="fresh.static">Checked every six hours</span>
+        </p>
+      </div>
     </section>
-
-    <article class="panel" id="card-ios">
-      <header class="panel-head">
-        <h2 data-i18n="ios.h2">iPhone &amp; iPad</h2>
-        <span class="count" id="meta-ios">&nbsp;</span>
-      </header>
-
-      <div class="stand">
-        <span class="vnum" id="latest-ios">&mdash;</span>
-        <dl class="spec">
-          <div><dt data-i18n="spec.build">Build</dt><dd id="build-ios">&mdash;</dd></div>
-          <div><dt data-i18n="spec.released">Released</dt><dd id="date-ios">&mdash;</dd></div>
-          <div><dt data-i18n="spec.size">Size</dt><dd id="size-ios">&mdash;</dd></div>
-        </dl>
-      </div>
-
-      <div class="source">
-        <p class="source-label" data-i18n="source.label">Source URL</p>
-        <div class="urlrow">
-          <div class="url" id="url-ios"></div>
-          <button class="copy" data-copy="url-ios" data-i18n="action.copy">Copy</button>
-        </div>
-      </div>
-
-      <div class="apps">
-        <a class="app" id="alt-ios" data-i18n-label="action.addAlt" aria-label="Add to AltStore">
-          <img src="altstore-icon.png" alt="" width="44" height="44" />
-          <span class="app-text"><b>AltStore</b><small data-i18n="ios.h2">iPhone &amp; iPad</small></span>
-          <span class="app-add" data-i18n="action.add">Add</span>
-        </a>
-        <a class="app" id="preen-ios" data-i18n-label="action.addPreen" aria-label="Add to Preen">
-          <img src="preen-icon.png" alt="" width="44" height="44" />
-          <span class="app-text"><b>Preen</b><small data-i18n="app.preenOn">iPhone, iPad &amp; Mac</small></span>
-          <span class="app-add" data-i18n="action.add">Add</span>
-        </a>
-      </div>
-      <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
-         <a href="https://altstore.io" data-app="altstore">AltStore</a><span class="sep"> · </span><a href="https://getpreen.app/" data-app="preen">Preen</a></p>
-      <p class="aside"><b data-i18n="aside.ios.lead">Using SideStore, Feather, ESign or Scarlet?</b>
-         <span data-i18n="aside.ios.rest">Paste the URL above into the app's Sources screen.</span></p>
-
-      <details class="notes" id="notes-ios" hidden>
-        <summary><span class="tri"></span><span data-i18n="notes.summary">What's new in this build</span></summary>
-        <p class="notes-body" id="notes-ios-body"></p>
-      </details>
-    </article>
-
-    <article class="panel" id="card-tvos">
-      <header class="panel-head">
-        <h2 data-i18n="tvos.h2">Apple TV</h2>
-        <span class="count" id="meta-tvos">&nbsp;</span>
-      </header>
-
-      <div class="stand">
-        <span class="vnum" id="latest-tvos">&mdash;</span>
-        <dl class="spec">
-          <div><dt data-i18n="spec.build">Build</dt><dd id="build-tvos">&mdash;</dd></div>
-          <div><dt data-i18n="spec.released">Released</dt><dd id="date-tvos">&mdash;</dd></div>
-          <div><dt data-i18n="spec.size">Size</dt><dd id="size-tvos">&mdash;</dd></div>
-        </dl>
-      </div>
-
-      <div class="source">
-        <p class="source-label" data-i18n="source.label">Source URL</p>
-        <div class="urlrow">
-          <div class="url" id="url-tvos"></div>
-          <button class="copy" data-copy="url-tvos" data-i18n="action.copy">Copy</button>
-        </div>
-      </div>
-
-      <!-- Only Preen here: the AltStore and SideStore links would open the
-           phone's app, which cannot install a tvOS build. -->
-      <div class="apps">
-        <a class="app" id="preen-tvos" data-i18n-label="action.addPreen" aria-label="Add to Preen">
-          <img src="preen-icon.png" alt="" width="44" height="44" />
-          <span class="app-text"><b>Preen</b><small data-i18n="app.macToTv">From your Mac to Apple TV</small></span>
-          <span class="app-add" data-i18n="action.add">Add</span>
-        </a>
-      </div>
-      <p class="aside get" role="status"><b data-i18n="aside.get">Don't have the app yet? Get it:</b>
-         <a href="https://getpreen.app/" data-app="preen">Preen</a></p>
-      <p class="aside"><b data-i18n="aside.mac.lead">Installing from a Mac?</b>
-         <span data-i18n="aside.mac.rest">Preen adds this source and installs Stremio on
-         your Apple TV over the network.</span></p>
-
-      <details class="notes" id="notes-tvos" hidden>
-        <summary><span class="tri"></span><span data-i18n="notes.summary">What's new in this build</span></summary>
-        <p class="notes-body" id="notes-tvos-body"></p>
-      </details>
-    </article>
 
     <section class="releases">
-      <h2 data-i18n="releases.h2">Every release</h2>
-      <p data-i18n="releases.lead">Read live from the source files, so this never falls behind what your
-         signing app sees. Each download goes straight to Stremio's own CDN. Rows
-         carrying a changelog open when you select them, and on a wider screen every
-         row shows the SHA&#8209;256 fingerprint of its IPA — select a fingerprint
-         to copy it in full.</p>
+      <div class="releases-head">
+        <h2 data-i18n="releases.h2">Every release</h2>
+        <div class="switch" role="group">
+          <button type="button" data-pick="ios" aria-pressed="true" data-i18n="ios.h2">iPhone &amp; iPad</button>
+          <button type="button" data-pick="tvos" aria-pressed="false" data-i18n="tvos.h2">Apple TV</button>
+        </div>
+      </div>
+      <p class="releases-lead" data-i18n="releases.lead">Select a release to see what changed and its SHA-256 fingerprint.
+         Downloads come straight from Stremio's own CDN.</p>
       <div id="version-groups"><div class="loading" data-i18n="releases.loading">Reading the source files…</div></div>
     </section>
+    </main>
 
     <footer>
       <p><span data-i18n="footer.cdn.before">A community project, not affiliated with Stremio.
@@ -693,8 +646,8 @@
   <script>
     var BASE = "https://gorlev.github.io/stremio-altstore/";
     var PLATFORMS = [
-      { key: "ios",  json: "stremio-ios.json",  labelKey: "plat.ios" },
-      { key: "tvos", json: "stremio-tvos.json", labelKey: "plat.tvos" }
+      { key: "ios",  json: "stremio-ios.json" },
+      { key: "tvos", json: "stremio-tvos.json" }
     ];
 
     /* ==================================================================
@@ -739,7 +692,7 @@
                 "ident.kind": "Unofficial source",
                 "nav.github": "Source on GitHub",
                 "lang.label": "Language",
-                "hero.h1": "Stremio on your iPhone, iPad and Apple TV",
+                "hero.h1": "Stremio on your iPhone, iPad and Apple\u00a0TV",
                 "hero.lead": "Stremio builds these apps and serves them from its own servers, but they aren't on the App Store right now. This source mirrors every build and re-checks it every six hours, so your signing app picks up a new release the day it ships.",
                 "fresh.title": "The updater runs every six hours",
                 "fresh.static": "Checked every six hours",
@@ -777,21 +730,13 @@
                 "aside.notOpened": "Didn't open? Get the app:",
                 "aside.ios.lead": "Using SideStore, Feather, ESign or Scarlet?",
                 "aside.ios.rest": "Paste the URL above into the app's Sources screen.",
-                "notes.summary": "What's new in this build",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Installing from a Mac?",
                 "aside.mac.rest": "Preen adds this source and installs Stremio on your Apple TV over the network.",
                 "releases.h2": "Every release",
-                "releases.lead": "Read live from the source files, so this never falls behind what your signing app sees. Each download goes straight to Stremio's own CDN. Rows carrying a changelog open when you select them, and on a wider screen every row shows the SHA-256 fingerprint of its IPA — select a fingerprint to copy it in full.",
+                "releases.lead": "Select a release to see what changed and its SHA-256 fingerprint. Downloads come straight from Stremio's own CDN.",
                 "releases.loading": "Reading the source files…",
                 "releases.failed": "The source files didn't load. Open stremio-ios.json or stremio-tvos.json on GitHub to read them directly.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Version",
-                "th.app": "App",
-                "th.released": "Released",
-                "th.size": "Size",
-                "th.fingerprint": "Fingerprint",
                 "tag.latest": "latest",
                 "row.build": "build {n}",
                 "row.getIpa": "Get IPA",
@@ -801,7 +746,6 @@
                       "one": "1 release",
                       "other": "{n} releases"
                 },
-                "count.unavailable": "Source file unavailable",
                 "value.none": "—",
                 "footer.cdn.before": "A community project, not affiliated with Stremio. The IPAs are served by Stremio's public CDN at ",
                 "footer.cdn.after": "; this repository publishes the metadata that points at them and keeps backup copies in its Releases.",
@@ -814,7 +758,7 @@
                 "ident.kind": "Resmi olmayan kaynak",
                 "nav.github": "Kaynak kodu GitHub'da",
                 "lang.label": "Dil",
-                "hero.h1": "iPhone, iPad ve Apple TV'de Stremio",
+                "hero.h1": "iPhone, iPad ve Apple\u00a0TV'de Stremio",
                 "hero.lead": "Stremio bu uygulamaları kendisi geliştiriyor ve kendi sunucularından dağıtıyor, ama şu anda App Store'da yoklar. Bu kaynak o sunucuları altı saatte bir kontrol ediyor; çıkan her build buraya düşüyor. Yani yeni bir sürüm, çıktığı gün AltStore ya da Preen'de görünüyor.",
                 "fresh.title": "Liste altı saatte bir güncelleniyor",
                 "fresh.static": "Altı saatte bir kontrol ediliyor",
@@ -852,21 +796,13 @@
                 "aside.notOpened": "Açılmadı mı? Uygulamayı indirin:",
                 "aside.ios.lead": "SideStore, Feather, ESign veya Scarlet mi kullanıyorsunuz?",
                 "aside.ios.rest": "Yukarıdaki adresi uygulamadaki Kaynaklar ekranına yapıştırmanız yeterli.",
-                "notes.summary": "Bu sürümdeki yenilikler",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Mac'ten mi kuruyorsunuz?",
                 "aside.mac.rest": "Preen bu kaynağı ekler ve Stremio'yu ağ üzerinden Apple TV'nize kurar.",
                 "releases.h2": "Tüm sürümler",
-                "releases.lead": "Bu liste kaynak dosyaların kendisinden okunuyor: AltStore'da ne görüyorsanız burada da aynısı var. İndirme bağlantıları doğrudan Stremio'nun kendi CDN'ine gidiyor. Değişiklik notu olan satırlar tıklayınca açılıyor. Geniş ekranlarda her satırda IPA dosyasının SHA-256 parmak izi de görünüyor; üzerine tıklarsanız tamamı kopyalanır.",
+                "releases.lead": "Değişiklikleri ve SHA-256 parmak izini görmek için bir sürüme tıklayın. İndirmeler doğrudan Stremio'nun kendi CDN'inden geliyor.",
                 "releases.loading": "Kaynak dosyalar okunuyor…",
                 "releases.failed": "Kaynak dosyalar yüklenemedi. Listeyi doğrudan görmek için GitHub'daki stremio-ios.json veya stremio-tvos.json dosyasını açabilirsiniz.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Sürüm",
-                "th.app": "Uygulama",
-                "th.released": "Tarih",
-                "th.size": "Boyut",
-                "th.fingerprint": "Parmak izi",
                 "tag.latest": "en yeni",
                 "row.build": "build {n}",
                 "row.getIpa": "IPA'yı indir",
@@ -876,7 +812,6 @@
                       "one": "1 sürüm",
                       "other": "{n} sürüm"
                 },
-                "count.unavailable": "Kaynak dosya açılamadı",
                 "value.none": "—",
                 "footer.cdn.before": "Bu bir topluluk projesi, Stremio ile bir ilgisi yok. IPA dosyaları Stremio'nun herkese açık CDN'inde, ",
                 "footer.cdn.after": " adresinde duruyor; bu depoda onlara işaret eden bilgiler ve Releases bölümünde yedek kopyalar var.",
@@ -889,7 +824,7 @@
                 "ident.kind": "Fuente no oficial",
                 "nav.github": "Ver el código en GitHub",
                 "lang.label": "Idioma",
-                "hero.h1": "Stremio en tu iPhone, iPad y Apple TV",
+                "hero.h1": "Stremio en tu iPhone, iPad y Apple\u00a0TV",
                 "hero.lead": "Stremio compila estas apps y las deja en sus propios servidores, pero ahora mismo no están en la App Store. Aquí están todas, y la lista se revisa cada seis horas: cuando sale una versión nueva, AltStore o Preen ya la ven ese mismo día.",
                 "fresh.title": "La lista se revisa cada seis horas",
                 "fresh.static": "Se comprueba cada seis horas",
@@ -927,21 +862,13 @@
                 "aside.notOpened": "¿No se abrió? Descarga la app:",
                 "aside.ios.lead": "¿Usas SideStore, Feather, ESign o Scarlet?",
                 "aside.ios.rest": "Pega esa URL en el apartado de fuentes de la app.",
-                "notes.summary": "Novedades de esta versión",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "¿Instalas desde un Mac?",
                 "aside.mac.rest": "Preen añade esta fuente e instala Stremio en tu Apple TV a través de la red.",
                 "releases.h2": "Todas las versiones",
-                "releases.lead": "Esta tabla sale de los mismos archivos que lee AltStore, así que siempre coincide con lo que ves en la app, y cada descarga sale del CDN de Stremio. Selecciona una fila para ver su registro de cambios, cuando lo trae. En pantallas grandes también aparece el hash SHA-256 de cada IPA: selecciónalo y se copia completo.",
+                "releases.lead": "Selecciona una versión para ver sus cambios y su hash SHA-256. Las descargas salen directamente del CDN de Stremio.",
                 "releases.loading": "Leyendo los archivos de la fuente…",
                 "releases.failed": "No se han podido cargar los archivos de la fuente. Puedes consultarlos tal cual abriendo stremio-ios.json o stremio-tvos.json en GitHub.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Versión",
-                "th.app": "App",
-                "th.released": "Fecha",
-                "th.size": "Tamaño",
-                "th.fingerprint": "Hash",
                 "tag.latest": "última",
                 "row.build": "compilación {n}",
                 "row.getIpa": "Descargar IPA",
@@ -951,7 +878,6 @@
                       "one": "1 versión",
                       "other": "{n} versiones"
                 },
-                "count.unavailable": "No se pudo leer el archivo",
                 "value.none": "—",
                 "footer.cdn.before": "Es un proyecto comunitario y no tiene relación con Stremio. Los IPA los sirve el CDN público de Stremio, en ",
                 "footer.cdn.after": "; este repositorio publica los metadatos que apuntan a ellos y guarda copias de respaldo en Releases.",
@@ -964,7 +890,7 @@
                 "ident.kind": "Fonte não oficial",
                 "nav.github": "Ver o código no GitHub",
                 "lang.label": "Idioma",
-                "hero.h1": "Stremio no seu iPhone, iPad e Apple TV",
+                "hero.h1": "Stremio no seu iPhone, iPad e Apple\u00a0TV",
                 "hero.lead": "A Stremio compila esses apps e os hospeda nos próprios servidores, mas no momento eles não estão na App Store. Aqui estão todos, e a lista é verificada a cada seis horas: quando sai uma versão nova, ela já aparece no AltStore e no Preen no mesmo dia.",
                 "fresh.title": "A lista é verificada a cada seis horas",
                 "fresh.static": "Verificada a cada seis horas",
@@ -1002,21 +928,13 @@
                 "aside.notOpened": "Não abriu? Baixe o app:",
                 "aside.ios.lead": "Usa SideStore, Feather, ESign ou Scarlet?",
                 "aside.ios.rest": "Cole essa URL na tela de fontes do app.",
-                "notes.summary": "Novidades desta versão",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Vai instalar pelo Mac?",
                 "aside.mac.rest": "O Preen adiciona esta fonte e instala o Stremio na sua Apple TV pela rede.",
                 "releases.h2": "Todas as versões",
-                "releases.lead": "Esta tabela sai dos mesmos arquivos que o AltStore lê, então ela sempre bate com o que aparece no app, e cada download vem direto do CDN da Stremio. Selecione uma linha para ver o changelog, quando ela tem um. Em telas maiores também aparece o hash SHA-256 de cada IPA: selecione o hash e ele é copiado por inteiro.",
+                "releases.lead": "Selecione uma versão para ver o que mudou e o hash SHA-256. Os downloads vêm direto do CDN da Stremio.",
                 "releases.loading": "Lendo os arquivos da fonte…",
                 "releases.failed": "Os arquivos da fonte não carregaram. Dá para consultá-los direto abrindo stremio-ios.json ou stremio-tvos.json no GitHub.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Versão",
-                "th.app": "App",
-                "th.released": "Data",
-                "th.size": "Tamanho",
-                "th.fingerprint": "Hash",
                 "tag.latest": "atual",
                 "row.build": "build {n}",
                 "row.getIpa": "Baixar IPA",
@@ -1026,7 +944,6 @@
                       "one": "1 versão",
                       "other": "{n} versões"
                 },
-                "count.unavailable": "Não foi possível ler o arquivo",
                 "value.none": "—",
                 "footer.cdn.before": "Projeto da comunidade, sem nenhum vínculo com a Stremio. Os IPAs são servidos pelo CDN público da Stremio, em ",
                 "footer.cdn.after": "; este repositório publica os metadados que apontam para eles e guarda cópias de reserva em Releases.",
@@ -1039,7 +956,7 @@
                 "ident.kind": "Source non officielle",
                 "nav.github": "Code source sur GitHub",
                 "lang.label": "Langue",
-                "hero.h1": "Stremio sur iPhone, iPad et Apple TV",
+                "hero.h1": "Stremio sur iPhone, iPad et Apple\u00a0TV",
                 "hero.lead": "Stremio développe ces applications et les héberge sur ses propres serveurs, mais elles ne sont pas sur l'App Store actuellement. Cette source reprend tous les builds et les revérifie toutes les six heures : dès qu'une nouvelle version sort, elle apparaît dans AltStore ou Preen.",
                 "fresh.title": "La source est revérifiée toutes les six heures",
                 "fresh.static": "Revérifiée toutes les six heures",
@@ -1077,21 +994,13 @@
                 "aside.notOpened": "Rien ne s'est ouvert ? Téléchargez l'app :",
                 "aside.ios.lead": "Vous utilisez SideStore, Feather, ESign ou Scarlet ?",
                 "aside.ios.rest": "Collez cette adresse dans l'onglet Sources de l'app.",
-                "notes.summary": "Nouveautés de ce build",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Vous installez depuis un Mac ?",
                 "aside.mac.rest": "Preen ajoute cette source et installe Stremio sur votre Apple TV via le réseau.",
                 "releases.h2": "Historique des versions",
-                "releases.lead": "Ce tableau est construit à partir des fichiers que lit AltStore, et affiche donc exactement les mêmes versions. Les téléchargements passent par le CDN de Stremio. Sélectionnez une ligne pour afficher son changelog, quand il y en a un ; sur un grand écran, chaque ligne affiche aussi l'empreinte SHA-256 de son IPA, à sélectionner pour la copier en entier.",
+                "releases.lead": "Sélectionnez une version pour voir ses changements et son empreinte SHA-256. Les téléchargements passent par le CDN de Stremio.",
                 "releases.loading": "Lecture des fichiers de la source…",
                 "releases.failed": "Impossible de charger les fichiers de la source. Vous pouvez les consulter directement sur GitHub : stremio-ios.json et stremio-tvos.json.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Version",
-                "th.app": "App",
-                "th.released": "Sortie",
-                "th.size": "Taille",
-                "th.fingerprint": "SHA-256",
                 "tag.latest": "dernière",
                 "row.build": "build {n}",
                 "row.getIpa": "Télécharger l'IPA",
@@ -1101,7 +1010,6 @@
                       "one": "1 version",
                       "other": "{n} versions"
                 },
-                "count.unavailable": "Fichier source inaccessible",
                 "value.none": "—",
                 "footer.cdn.before": "Un projet communautaire, sans lien avec Stremio. Les IPA sont servis par le CDN public de Stremio, à l'adresse ",
                 "footer.cdn.after": " ; ce dépôt publie les métadonnées qui y renvoient et en garde des copies de secours dans ses Releases.",
@@ -1114,7 +1022,7 @@
                 "ident.kind": "Fonte non ufficiale",
                 "nav.github": "Il codice su GitHub",
                 "lang.label": "Lingua",
-                "hero.h1": "Stremio su iPhone, iPad e Apple TV",
+                "hero.h1": "Stremio su iPhone, iPad e Apple\u00a0TV",
                 "hero.lead": "Stremio compila queste app e le tiene sui propri server, ma al momento non sono sull'App Store. Qui ci sono tutte, e l'elenco viene ricontrollato ogni sei ore: quando esce una versione nuova, AltStore o Preen la vedono già quel giorno.",
                 "fresh.title": "L'elenco viene ricontrollato ogni sei ore",
                 "fresh.static": "Controllato ogni sei ore",
@@ -1152,21 +1060,13 @@
                 "aside.notOpened": "Non si è aperta? Scarica l'app:",
                 "aside.ios.lead": "Usi SideStore, Feather, ESign o Scarlet?",
                 "aside.ios.rest": "Incolla quell'URL nella schermata delle fonti dell'app.",
-                "notes.summary": "Novità di questa build",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Installi da un Mac?",
                 "aside.mac.rest": "Preen aggiunge questa fonte e installa Stremio sulla tua Apple TV tramite la rete.",
                 "releases.h2": "Tutte le versioni",
-                "releases.lead": "Questa tabella nasce dagli stessi file che legge AltStore, quindi qui vedi esattamente quello che vede l'app, e ogni download arriva dal CDN di Stremio. Le righe che hanno un registro delle modifiche si aprono quando le selezioni; su schermi larghi compare anche l'hash SHA-256 di ogni IPA: selezionalo e viene copiato per intero.",
+                "releases.lead": "Seleziona una versione per vedere le modifiche e l'hash SHA-256. I download arrivano direttamente dal CDN di Stremio.",
                 "releases.loading": "Lettura dei file della fonte…",
                 "releases.failed": "I file della fonte non si sono caricati. Puoi leggerli così come sono aprendo stremio-ios.json o stremio-tvos.json su GitHub.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Versione",
-                "th.app": "App",
-                "th.released": "Data",
-                "th.size": "Dimensione",
-                "th.fingerprint": "Hash",
                 "tag.latest": "ultima",
                 "row.build": "build {n}",
                 "row.getIpa": "Scarica IPA",
@@ -1176,7 +1076,6 @@
                       "one": "1 versione",
                       "other": "{n} versioni"
                 },
-                "count.unavailable": "File della fonte non leggibile",
                 "footer.cdn.before": "Progetto della community, senza alcun legame con Stremio. Gli IPA li serve il CDN pubblico di Stremio, su ",
                 "footer.cdn.after": "; qui si pubblicano i metadati che puntano a quei file e, nelle Releases, se ne conservano copie di riserva.",
                 "footer.resign": "Le app firmate con un Apple ID gratuito smettono di aprirsi dopo sette giorni, quindi la firma va rifatta.",
@@ -1189,7 +1088,7 @@
                 "ident.kind": "Unoffizielle Quelle",
                 "nav.github": "Quellcode auf GitHub",
                 "lang.label": "Sprache",
-                "hero.h1": "Stremio auf iPhone, iPad und Apple TV",
+                "hero.h1": "Stremio auf iPhone, iPad und Apple\u00a0TV",
                 "hero.lead": "Stremio baut diese Apps selbst und bietet sie auf den eigenen Servern an – im App Store gibt es sie derzeit aber nicht. Diese Quelle holt sich alle sechs Stunden den Stand von dort, sodass ein neues Release schon am Tag der Veröffentlichung in AltStore, Preen & Co. auftaucht.",
                 "fresh.title": "Die Liste wird alle sechs Stunden geprüft",
                 "fresh.static": "Alle sechs Stunden geprüft",
@@ -1227,21 +1126,13 @@
                 "aside.notOpened": "Nichts passiert? App laden:",
                 "aside.ios.lead": "Du nutzt SideStore, Feather, ESign oder Scarlet?",
                 "aside.ios.rest": "Trag die URL von oben einfach bei den Quellen ein.",
-                "notes.summary": "Neu in diesem Build",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Du installierst vom Mac aus?",
                 "aside.mac.rest": "Preen fügt diese Quelle hinzu und installiert Stremio übers Netzwerk auf deinem Apple TV.",
                 "releases.h2": "Alle Releases",
-                "releases.lead": "Die Liste kommt direkt aus den Quelldateien, du siehst hier also genau das, was auch AltStore und SideStore sehen. Jeder Download kommt von Stremios eigenem CDN. Zeilen mit Changelog klappen auf, wenn du sie auswählst, und ab einer gewissen Bildschirmbreite steht in jeder Zeile die SHA-256-Prüfsumme der IPA – wähle sie aus, um sie vollständig zu kopieren.",
+                "releases.lead": "Wähle eine Version aus, um die Änderungen und die SHA-256-Prüfsumme zu sehen. Die Downloads kommen direkt von Stremios eigenem CDN.",
                 "releases.loading": "Quelldateien werden gelesen…",
                 "releases.failed": "Die Quelldateien ließen sich nicht laden. Du kannst stremio-ios.json und stremio-tvos.json auch direkt auf GitHub öffnen.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Version",
-                "th.app": "App",
-                "th.released": "Erschienen",
-                "th.size": "Größe",
-                "th.fingerprint": "Prüfsumme",
                 "tag.latest": "aktuell",
                 "row.build": "Build {n}",
                 "row.getIpa": "IPA herunterladen",
@@ -1251,7 +1142,6 @@
                       "one": "1 Release",
                       "other": "{n} Releases"
                 },
-                "count.unavailable": "Quelldatei nicht erreichbar",
                 "value.none": "—",
                 "footer.cdn.before": "Ein Community-Projekt, das nicht zu Stremio gehört. Die IPAs kommen von Stremios öffentlichem CDN unter ",
                 "footer.cdn.after": "; hier liegen die Metadaten, die darauf verweisen, und in den Releases Sicherungskopien.",
@@ -1264,7 +1154,7 @@
                 "ident.kind": "Nieoficjalne źródło",
                 "nav.github": "Kod na GitHubie",
                 "lang.label": "Język",
-                "hero.h1": "Stremio na iPhone'a, iPada i Apple TV",
+                "hero.h1": "Stremio na iPhone'a, iPada i Apple\u00a0TV",
                 "hero.lead": "Stremio buduje aplikacje na iOS i tvOS i udostępnia je na własnych serwerach, ale w App Store obecnie ich nie ma. Tutaj są wszystkie buildy, a lista odświeża się co sześć godzin — nowa wersja trafia do AltStore czy Preen tego samego dnia, w którym wychodzi.",
                 "fresh.title": "Źródło jest sprawdzane co sześć godzin",
                 "fresh.static": "Sprawdzane co sześć godzin",
@@ -1305,21 +1195,13 @@
                 "aside.notOpened": "Nic się nie otworzyło? Pobierz aplikację:",
                 "aside.ios.lead": "Instalujesz przez SideStore, Feather, ESign albo Scarlet?",
                 "aside.ios.rest": "Wklej adres powyżej do listy źródeł („Sources”) w samej aplikacji.",
-                "notes.summary": "Co nowego",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Instalujesz z Maca?",
                 "aside.mac.rest": "Preen doda to źródło i zainstaluje Stremio na Apple TV przez sieć.",
                 "releases.h2": "Wszystkie wydania",
-                "releases.lead": "Tabela powstaje wprost z plików źródła, czyli z tych samych danych, które widzi AltStore. Same IPA lecą z serwerów Stremio. Wiersze z opisem zmian rozwijają się po kliknięciu, a na szerokim ekranie przy każdym widać skrót SHA-256 pliku IPA — kliknij skrót, żeby skopiować go w całości.",
+                "releases.lead": "Kliknij wersję, żeby zobaczyć zmiany i skrót SHA-256. Pliki pobierają się prosto z serwerów Stremio.",
                 "releases.loading": "Wczytywanie plików źródła…",
                 "releases.failed": "Nie udało się wczytać plików źródła. Można je otworzyć bezpośrednio na GitHubie: stremio-ios.json i stremio-tvos.json.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Wersja",
-                "th.app": "Aplikacja",
-                "th.released": "Wydano",
-                "th.size": "Rozmiar",
-                "th.fingerprint": "Skrót",
                 "tag.latest": "najnowszy",
                 "row.build": "build {n}",
                 "row.getIpa": "Pobierz IPA",
@@ -1330,7 +1212,6 @@
                       "few": "{n} wydania",
                       "many": "{n} wydań"
                 },
-                "count.unavailable": "Plik źródła niedostępny",
                 "value.none": "—",
                 "footer.cdn.before": "Projekt społecznościowy, niezwiązany ze Stremio. Pliki IPA rozdaje publiczny CDN Stremio pod adresem ",
                 "footer.cdn.after": "; w tym repozytorium są metadane, które do nich kierują, a w Releases — kopie zapasowe.",
@@ -1343,7 +1224,7 @@
                 "ident.kind": "Неофициальный источник",
                 "nav.github": "Исходный код на GitHub",
                 "lang.label": "Язык",
-                "hero.h1": "Stremio на iPhone, iPad и Apple TV",
+                "hero.h1": "Stremio на iPhone, iPad и Apple\u00a0TV",
                 "hero.lead": "Stremio собирает приложения для iOS и tvOS и выкладывает их у себя на серверах, но в App Store их сейчас нет. Здесь есть все сборки, а проверка идёт каждые шесть часов — новая версия появляется в AltStore или Preen сразу после выхода.",
                 "fresh.title": "Проверка идёт каждые шесть часов",
                 "fresh.static": "Проверка каждые шесть часов",
@@ -1384,21 +1265,13 @@
                 "aside.notOpened": "Не открылось? Скачайте приложение:",
                 "aside.ios.lead": "Ставите через SideStore, Feather, ESign или Scarlet?",
                 "aside.ios.rest": "Добавьте ссылку выше в раздел «Источники» самого приложения.",
-                "notes.summary": "Что нового",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "Устанавливаете с Mac?",
                 "aside.mac.rest": "Preen добавит этот источник и установит Stremio на Apple TV по сети.",
                 "releases.h2": "Все версии",
-                "releases.lead": "Таблица строится прямо из файлов источника — это те же данные, которые видит AltStore. Сами IPA скачиваются с серверов Stremio. Где есть описание изменений, строка раскрывается по нажатию; на широком экране рядом видно хеш SHA-256 — нажмите на него, чтобы скопировать целиком.",
+                "releases.lead": "Нажмите на версию, чтобы увидеть изменения и хеш SHA-256. Файлы скачиваются прямо с серверов Stremio.",
                 "releases.loading": "Загрузка файлов источника…",
                 "releases.failed": "Не удалось загрузить файлы источника. Их можно открыть напрямую на GitHub: stremio-ios.json и stremio-tvos.json.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "Версия",
-                "th.app": "Приложение",
-                "th.released": "Дата выхода",
-                "th.size": "Размер",
-                "th.fingerprint": "Хеш",
                 "tag.latest": "последняя",
                 "row.build": "сборка {n}",
                 "row.getIpa": "Скачать IPA",
@@ -1409,7 +1282,6 @@
                       "few": "{n} версии",
                       "many": "{n} версий"
                 },
-                "count.unavailable": "Источник недоступен",
                 "value.none": "—",
                 "footer.cdn.before": "Проект сообщества, со Stremio никак не связан. Файлы IPA раздаёт публичный CDN Stremio — ",
                 "footer.cdn.after": "; в репозитории лежат метаданные со ссылками на них, а в разделе Releases — резервные копии.",
@@ -1422,7 +1294,7 @@
                 "ident.kind": "سورس غیررسمی",
                 "nav.github": "کد پروژه در GitHub",
                 "lang.label": "زبان",
-                "hero.h1": "Stremio روی iPhone، iPad و Apple TV",
+                "hero.h1": "Stremio روی iPhone، iPad و Apple\u00a0TV",
                 "hero.lead": "Stremio این نسخه‌ها را خودش می‌سازد و روی سرورهای خودش می‌گذارد، اما فعلاً در App Store نیستند. این سورس هر شش ساعت همان سرورها را چک می‌کند و هر بیلد تازه را اضافه می‌کند، تا نسخهٔ جدید همان روز انتشار در AltStore یا Preen ظاهر شود.",
                 "fresh.title": "سرورها هر شش ساعت یک بار چک می‌شوند",
                 "fresh.static": "بررسی هر شش ساعت",
@@ -1460,21 +1332,13 @@
                 "aside.notOpened": "باز نشد؟ برنامه را دریافت کنید:",
                 "aside.ios.lead": "از SideStore، Feather، ESign یا Scarlet استفاده می‌کنید؟",
                 "aside.ios.rest": "آدرس بالا را در صفحهٔ Sources همان برنامه وارد کنید.",
-                "notes.summary": "تغییرات این بیلد",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "از روی مک نصب می‌کنید؟",
                 "aside.mac.rest": "Preen این سورس را اضافه می‌کند و Stremio را از طریق شبکه روی Apple TV نصب می‌کند.",
                 "releases.h2": "همهٔ نسخه‌ها",
-                "releases.lead": "این فهرست مستقیم از همان فایل‌های سورس خوانده می‌شود، یعنی دقیقاً همان چیزی را نشان می‌دهد که AltStore هم می‌بیند، و دانلود هم از CDN خود Stremio انجام می‌شود. هر ردیفی که تغییرات دارد با یک کلیک باز می‌شود، و روی صفحهٔ عریض‌تر هش SHA-256 فایل IPA هر ردیف هم می‌آید — روی هش بزنید تا کامل کپی شود.",
+                "releases.lead": "برای دیدن تغییرات و هش SHA-256، روی هر نسخه بزنید. دانلود مستقیم از CDN خود Stremio انجام می‌شود.",
                 "releases.loading": "در حال خواندن فایل‌های سورس…",
                 "releases.failed": "فایل‌های سورس لود نشدند. می‌توانید stremio-ios.json یا stremio-tvos.json را در GitHub باز کنید و مستقیم بخوانید.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "نسخه",
-                "th.app": "برنامه",
-                "th.released": "تاریخ",
-                "th.size": "حجم",
-                "th.fingerprint": "هش",
                 "tag.latest": "آخرین نسخه",
                 "row.build": "بیلد {n}",
                 "row.getIpa": "دانلود IPA",
@@ -1484,7 +1348,6 @@
                       "one": "1 نسخه",
                       "other": "{n} نسخه"
                 },
-                "count.unavailable": "فایل سورس در دسترس نیست",
                 "value.none": "—",
                 "footer.cdn.before": "این یک پروژهٔ کاربری است و وابستگی‌ای به Stremio ندارد. خود فایل‌های IPA از CDN عمومی Stremio روی ",
                 "footer.cdn.after": " می‌آیند؛ این ریپو متادیتایی را منتشر می‌کند که به آن‌ها اشاره دارد و در بخش Releases نسخهٔ پشتیبان نگه می‌دارد.",
@@ -1497,7 +1360,7 @@
                 "ident.kind": "مصدر غير رسمي",
                 "nav.github": "الكود على GitHub",
                 "lang.label": "اللغة",
-                "hero.h1": "Stremio على iPhone وiPad وApple TV",
+                "hero.h1": "Stremio على iPhone وiPad وApple\u00a0TV",
                 "hero.lead": "تطبيقات Stremio لأجهزة Apple موجودة على خوادم Stremio نفسها، لكنها ليست على App Store. نراجع هذه الخوادم كل ست ساعات ونضيف كل إصدار جديد إلى هذا المصدر، فيصل إليك في AltStore أو Preen بعد صدوره بساعات.",
                 "fresh.title": "نفحص الخوادم كل ست ساعات",
                 "fresh.static": "الفحص كل ست ساعات",
@@ -1544,21 +1407,13 @@
                 "aside.notOpened": "لم يُفتح؟ نزّل التطبيق:",
                 "aside.ios.lead": "تستخدم SideStore أو Feather أو ESign أو Scarlet؟",
                 "aside.ios.rest": "الصق الرابط أعلاه في صفحة المصادر داخل التطبيق.",
-                "notes.summary": "ما الجديد في هذه النسخة",
                 "tvos.h2": "Apple TV",
                 "aside.mac.lead": "تثبّت من جهاز Mac؟",
                 "aside.mac.rest": "يضيف Preen هذا المصدر ويثبّت Stremio على Apple TV عبر الشبكة.",
                 "releases.h2": "كل الإصدارات",
-                "releases.lead": "نقرأ هذه القائمة من ملفات المصدر نفسها، أي أنها تعرض ما يعرضه AltStore عندك بالضبط، والتنزيل يأتي من خوادم Stremio مباشرة. اضغط أي صف فيه سجل تغييرات ليتوسّع، وعلى الشاشات العريضة يظهر في كل صف بصمة SHA-256 لملف IPA — اضغط البصمة لنسخها كاملة.",
+                "releases.lead": "اضغط أي إصدار لترى ما تغيّر فيه وبصمة SHA-256 الخاصة به. التنزيل يأتي من خوادم Stremio مباشرة.",
                 "releases.loading": "جارٍ قراءة ملفات المصدر…",
                 "releases.failed": "لم نتمكّن من قراءة ملفات المصدر. يمكنك فتح stremio-ios.json أو stremio-tvos.json على GitHub والاطلاع عليها مباشرة.",
-                "plat.ios": "iOS / iPadOS",
-                "plat.tvos": "Apple TV",
-                "th.version": "النسخة",
-                "th.app": "التطبيق",
-                "th.released": "التاريخ",
-                "th.size": "الحجم",
-                "th.fingerprint": "البصمة",
                 "tag.latest": "الأحدث",
                 "row.build": "رقم البناء {n}",
                 "row.getIpa": "تنزيل IPA",
@@ -1571,7 +1426,6 @@
                       "many": "{n} إصدارًا",
                       "other": "{n} إصدار"
                 },
-                "count.unavailable": "ملف المصدر غير متوفّر",
                 "value.none": "—",
                 "footer.cdn.before": "مشروع مجتمعي لا علاقة له بشركة Stremio. ملفات IPA نفسها تأتي من خوادم Stremio العامة على ",
                 "footer.cdn.after": "، وهذا المستودع ينشر البيانات الوصفية التي تشير إليها ويحتفظ بنسخ احتياطية في قسم Releases.",
@@ -1928,7 +1782,7 @@
     // never redirects: the browser may still be asking "Open in Preen?", and
     // leaving the page would cancel that for someone who has the app.
     Array.prototype.forEach.call(document.querySelectorAll(".app"), function (row) {
-      var line = row.closest(".panel").querySelector(".get");
+      var line = document.querySelector(row.id === "preen-tvos" ? "#under-tvos .get" : "#card-ios .get");
       var app = row.href.split(":")[0];
       var timer = null;
       function say(key) {
@@ -1971,157 +1825,279 @@
       groupsEl.innerHTML = "";
       DATA.forEach(function (res) {
         var p = res.plat, all = res.all;
-        if (!all) {
-          setText("meta-" + p.key, t("count.unavailable"));
+        var list = document.createElement("ul");
+        list.className = "rels";
+        list.dataset.for = p.key;
+        groupsEl.appendChild(list);
+
+        if (!all || !all.length) {
+          var fail = document.createElement("li");
+          fail.className = "loading";
+          fail.textContent = t("releases.failed");
+          list.appendChild(fail);
           return;
         }
 
-        // the entry at the top of the page: newest build and its specification
-        if (all.length) {
-          var top = all[0];
-          setText("latest-" + p.key, top.v.version);
-          setText("build-" + p.key, top.v.buildVersion || t("value.none"));
-          setText("date-" + p.key, fmtDate(top.v.date));
-          setText("size-" + p.key, fmtMB(top.v.size));
-          setText("meta-" + p.key, t("count.releases", { n: all.length }));
+        // the screen at the top of the page: newest build and its specification
+        var top = all[0];
+        setText("latest-" + p.key, top.v.version);
+        setText("build-" + p.key, top.v.buildVersion || t("value.none"));
+        setText("date-" + p.key, fmtDate(top.v.date));
+        setText("size-" + p.key, fmtMB(top.v.size));
 
-          // Real changelog, when we managed to capture one for this build.
-          var notes = top.v.localizedDescription;
-          if (isRealNote(notes)) {
-            // textContent, never innerHTML: this is upstream-authored text.
-            document.getElementById("notes-" + p.key + "-body").textContent = notes;
-            document.getElementById("notes-" + p.key).hidden = false;
-          }
+        all.forEach(function (e, i) { list.appendChild(releaseRow(e, i === 0)); });
+      });
+      fitScreen();
+    }
+
+    // One release. textContent throughout, never innerHTML: the notes are
+    // upstream-authored text.
+    function releaseRow(e, newest) {
+      var notes = isRealNote(e.v.localizedDescription) ? e.v.localizedDescription.trim() : null;
+      var sha = e.v.sha256 || "";
+      var li = document.createElement("li");
+      li.className = "rel";
+      var row = document.createElement("div");
+      row.className = "rel-row";
+      li.appendChild(row);
+
+      var opens = !!(notes || sha);
+      var main = document.createElement(opens ? "button" : "div");
+      main.className = "rel-main";
+      var name = span("rel-name", "");
+      var ver = document.createElement("b");
+      ver.textContent = e.v.version;
+      name.appendChild(ver);
+      name.appendChild(span("build", t("row.build", { n: e.v.buildVersion })));
+      if (newest) name.appendChild(span("now", t("tag.latest")));
+      main.appendChild(name);
+      if (notes) {
+        // The first changes on one line, the way the app describes an episode.
+        var peek = span("rel-peek", notes.split("\n")
+          .filter(function (l) { return /^\s*[-•*]/.test(l); })
+          .map(function (l) { return l.replace(/^\s*[-•*]\s*(feat|fix):?\s*/i, "").replace(/^\s*[-•*]\s*/, ""); })
+          .join(" ") || notes.replace(/\s+/g, " "));
+        peek.dir = "ltr";
+        main.appendChild(peek);
+      }
+      row.appendChild(main);
+      row.appendChild(span("rel-date", fmtDate(e.v.date)));
+      row.appendChild(span("rel-size", fmtMB(e.v.size)));
+
+      var href = safeIpaURL(e.v.downloadURL);
+      if (href) {
+        var dl = document.createElement("a");
+        dl.className = "dl";
+        dl.href = href;
+        dl.setAttribute("aria-label", t("row.getIpa") + " " + e.v.version);
+        dl.appendChild(span("dl-long", t("row.getIpa")));
+        dl.appendChild(span("dl-short", "IPA"));
+        row.appendChild(dl);
+      } else {
+        row.appendChild(span("", t("value.none")));
+      }
+      if (!opens) { row.style.cursor = "default"; return li; }
+
+      var body = document.createElement("div");
+      body.className = "rel-body";
+      var inner = document.createElement("div");
+      body.appendChild(inner);
+      if (notes) {
+        var text = document.createElement("p");
+        text.className = "rel-notes";
+        text.dir = "auto";
+        text.textContent = notes;
+        inner.appendChild(text);
+      }
+      if (sha) {
+        var line = document.createElement("div");
+        line.className = "rel-sha";
+        line.appendChild(document.createTextNode("SHA-256"));
+        var shaBtn = document.createElement("button");
+        shaBtn.type = "button";
+        shaBtn.className = "sha";
+        shaBtn.title = t("sha.title");
+        shaBtn.textContent = sha;
+        shaBtn.dataset.idle = sha;
+        line.appendChild(shaBtn);
+        inner.appendChild(line);
+        bindCopy(shaBtn, function () { return sha; }, "sha.copied");
+      }
+      li.appendChild(body);
+
+      main.type = "button";
+      main.setAttribute("aria-expanded", "false");
+      row.addEventListener("click", function (ev) {
+        if (ev.target.closest("a")) return;
+        main.setAttribute("aria-expanded", li.classList.toggle("open") ? "true" : "false");
+      });
+      return li;
+    }
+
+    /* ==================================================================
+       The screen and its light
+       ================================================================== */
+    var screenEl = document.getElementById("screen");
+
+    // Both panels are out of the flow so they can cross-fade; the screen
+    // takes the height of the one that is showing.
+    function fitScreen() {
+      var panel = document.getElementById("card-" + document.body.dataset.platform);
+      var least = document.body.dataset.platform === "ios" ? 560 : panel.offsetWidth * 9 / 16;
+      screenEl.style.height = Math.max(least, panel.offsetHeight) + "px";
+      Light.wake();
+    }
+
+    function pick(key) {
+      document.body.dataset.platform = key;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+        b.setAttribute("aria-pressed", b.dataset.pick === key ? "true" : "false");
+      });
+      fitScreen();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+      b.addEventListener("click", function () {
+        pick(b.dataset.pick);
+        // #tvos can be shared as a link straight to Apple TV.
+        try { history.replaceState(null, "", b.dataset.pick === "tvos" ? "#tvos" : location.pathname + location.search); } catch (e) {}
+      });
+    });
+
+    // The beam is measured from the page on every frame: from the play mark
+    // to the two near corners of the screen. That is what keeps it attached
+    // while the phone turns into a television.
+    var Light = (function () {
+      var canvas = document.getElementById("light");
+      var ctx = canvas.getContext("2d");
+      var lamp = document.getElementById("lamp");
+      var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var W = 0, H = 0, raf = 0, seen = true;
+      var born = performance.now(), flash = 0, last = born;
+
+      var dust = [];
+      for (var i = 0; i < 70; i++) {
+        dust.push({ u: Math.random(), v: Math.random(), r: .5 + Math.random() * 1.1,
+                    s: .006 + Math.random() * .016, p: Math.random() * 6.28 });
+      }
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = canvas.clientWidth; H = canvas.clientHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw(now) {
+        var c = canvas.getBoundingClientRect();
+        var l = lamp.getBoundingClientRect();
+        var s = screenEl.getBoundingClientRect();
+        var down = s.top > l.bottom;              // stacked layout
+        var ox = l.left - c.left + l.width * (down ? .5 : .62);
+        var oy = l.top - c.top + l.height * (down ? .62 : .5);
+        var inset = down ? 14 : 10;
+        // near corners of the screen, as vectors from the lamp
+        var a = down ? [s.left - c.left + inset - ox, s.top - c.top - oy]
+                     : [s.left - c.left - ox, s.top - c.top + inset - oy];
+        var b = down ? [s.right - c.left - inset - ox, s.top - c.top - oy]
+                     : [s.left - c.left - ox, s.bottom - c.top - inset - oy];
+        var dist = down ? a[1] : a[0];
+
+        var time = now / 1000;
+        var on = still.matches ? 1 : Math.min(1, Math.max(0, (now - born - 150) / 900));
+        on = 1 - Math.pow(1 - on, 3);
+        flash = still.matches ? 0 : flash * Math.exp(-(now - last) / 260);
+        last = now;
+        var power = on * (1 + flash * .7);
+
+        ctx.clearRect(0, 0, W, H);
+        if (dist <= 0) return;
+        ctx.save();
+        ctx.translate(ox, oy);
+
+        // The room catches a little of it.
+        var reach = Math.max(dist * 2.4, 520);
+        var room = ctx.createRadialGradient(0, 0, 0, 0, 0, reach);
+        room.addColorStop(0, "rgba(96,62,255," + .34 * power + ")");
+        room.addColorStop(.35, "rgba(66,44,220," + .13 * power + ")");
+        room.addColorStop(1, "rgba(17,40,160,0)");
+        ctx.fillStyle = room;
+        ctx.fillRect(-ox, -oy, W, H);
+
+        ctx.globalCompositeOperation = "lighter";
+        // Drawn well past the screen, and faded out by distance just behind it.
+        var far = 4;
+        var len = Math.hypot(a[0], a[1]) * 1.3 * (.15 + .85 * on);
+        function wedge(from, to, alpha) {
+          var x1 = a[0] + (b[0] - a[0]) * from, y1 = a[1] + (b[1] - a[1]) * from;
+          var x2 = a[0] + (b[0] - a[0]) * to, y2 = a[1] + (b[1] - a[1]) * to;
+          var g = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+          g.addColorStop(0, "rgba(190,170,255," + alpha * 1.6 + ")");
+          g.addColorStop(.22, "rgba(123,91,245," + alpha + ")");
+          g.addColorStop(.6, "rgba(56,72,232," + alpha * .6 + ")");
+          g.addColorStop(1, "rgba(17,85,217,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(x1 * far, y1 * far);
+          ctx.lineTo(x2 * far, y2 * far);
+          ctx.fill();
+        }
+        // Nested wedges add up to a soft edge; canvas blur is not available in
+        // Safari. Few of them, because each one adds its own dither pattern.
+        [.05, .08, .1, .32].forEach(function (alpha, n) {
+          wedge(-.02 + n * .018, 1.02 - n * .018, alpha * power);
+        });
+        // Shafts inside the beam, shifting slowly like a running film.
+        for (var i = 0; i < 4; i++) {
+          var at = .5 + .46 * Math.sin(i * 2.4 + time * .11 * (i % 2 ? 1 : -1));
+          var w = .07 + .04 * Math.sin(i * 1.7 + time * .23);
+          wedge(Math.max(0, at - w), Math.min(1, at + w), (.05 + .03 * Math.sin(time * .7 + i * 2)) * power);
         }
 
-        // the schedule
-        var g = document.createElement("div");
-        g.className = "vgroup";
-        var h3 = document.createElement("h3");
-        h3.textContent = t(p.labelKey);
-        g.appendChild(h3);
-        var scroll = document.createElement("div");
-        scroll.className = "vt-scroll";
-        var t_ = document.createElement("table");
-        t_.className = "vt";
-        var thead = document.createElement("thead");
-        var htr = document.createElement("tr");
-        [["th.version", ""], ["th.app", ""], ["th.released", ""],
-         ["th.size", "num"], ["th.fingerprint", ""], [null, ""]].forEach(function (h) {
-          var th = document.createElement("th");
-          if (h[1]) th.className = h[1];
-          th.textContent = h[0] ? t(h[0]) : "";
-          htr.appendChild(th);
-        });
-        thead.appendChild(htr);
-        t_.appendChild(thead);
-
-        var tb = document.createElement("tbody");
-        all.forEach(function (e, i) {
-          var tr = document.createElement("tr");
-          var sha = e.v.sha256 || "";
-          var notes = isRealNote(e.v.localizedDescription) ? e.v.localizedDescription : null;
-          var cVer = addCell(tr, "ver");
-          // A real button for the keyboard and screen readers; giving the row
-          // itself a button role would take it out of the table.
-          var rowBtn = null;
-          if (notes) {
-            rowBtn = document.createElement("button");
-            rowBtn.type = "button";
-            rowBtn.className = "row-toggle";
-            rowBtn.setAttribute("aria-expanded", "false");
-            rowBtn.appendChild(span("tri-row", ""));
-            rowBtn.appendChild(document.createTextNode(e.v.version));
-            cVer.appendChild(rowBtn);
-            cVer.appendChild(document.createTextNode(" "));
-          } else {
-            cVer.appendChild(document.createTextNode(e.v.version + " "));
-          }
-          cVer.appendChild(span("build", t("row.build", { n: e.v.buildVersion })));
-          if (i === 0) cVer.appendChild(span("now", t("tag.latest")));
-
-          addCell(tr, "dim").textContent = e.app.name || "";
-          addCell(tr, "dim").textContent = fmtDate(e.v.date);
-          addCell(tr, "dim num").textContent = fmtMB(e.v.size);
-
-          var cSha = addCell(tr, "");
-          if (sha) {
-            var shaBtn = document.createElement("button");
-            shaBtn.className = "sha";
-            shaBtn.title = t("sha.title");
-            // Isolated for the same reason as the size: the trailing ellipsis
-            // would otherwise jump to the head of the hash in Arabic.
-            shaBtn.textContent = "\u2066" + sha.slice(0, 10) + "…\u2069";
-            shaBtn.dataset.idle = shaBtn.textContent;
-            cSha.appendChild(shaBtn);
-            bindCopy(shaBtn, function () { return sha; }, "sha.copied");
-          } else {
-            cSha.appendChild(span("dim", t("value.none")));
-          }
-
-          var cDl = addCell(tr, "");
-          var href = safeIpaURL(e.v.downloadURL);
-          if (href) {
-            var dl = document.createElement("a");
-            dl.className = "dl";
-            dl.href = href;
-            dl.setAttribute("aria-label", t("row.getIpa") + " " + e.v.version);
-            dl.appendChild(span("dl-long", t("row.getIpa")));
-            dl.appendChild(span("dl-short", "\u2193 IPA"));
-            cDl.appendChild(dl);
-          } else {
-            cDl.appendChild(span("dim", t("value.none")));
-          }
-          tb.appendChild(tr);
-
-          // Older builds carry a changelog too; hang it off the row rather
-          // than adding a column, which the phone layout has no room for.
-          if (notes) {
-            tr.classList.add("has-notes");
-
-            var detail = document.createElement("tr");
-            detail.className = "notes-row";
-            detail.hidden = true;
-            var cell = document.createElement("td");
-            cell.colSpan = 6;
-            var wrap = document.createElement("div");
-            wrap.className = "notes-wrap";
-            var box = document.createElement("div");
-            box.className = "notes-box";
-            // textContent, never innerHTML: upstream-authored text.
-            box.textContent = notes;
-            wrap.appendChild(box);
-            cell.appendChild(wrap);
-            detail.appendChild(cell);
-            tb.appendChild(detail);
-
-            var toggle = function (ev) {
-              // Let the fingerprint button and the download link do their own job.
-              if (ev.target.closest("a, button:not(.row-toggle)")) return;
-              var opening = detail.hidden;
-              detail.hidden = !opening;
-              tr.classList.toggle("open", opening);
-              rowBtn.setAttribute("aria-expanded", opening ? "true" : "false");
-              // Measurable only once it is laid out, so decide on first open.
-              if (opening) {
-                wrap.classList.toggle("clipped", box.scrollHeight > box.clientHeight + 1);
-              }
-            };
-            tr.addEventListener("click", toggle);
-          }
-        });
-        t_.appendChild(tb);
-        scroll.appendChild(t_);
-        g.appendChild(scroll);
-        groupsEl.appendChild(g);
-      });
-      if (!groupsEl.children.length) {
-        var fail = document.createElement("div");
-        fail.className = "loading";
-        fail.textContent = t("releases.failed");
-        groupsEl.appendChild(fail);
+        // Dust, visible only where the light is.
+        for (i = 0; i < dust.length; i++) {
+          var d = dust[i];
+          var u = (d.u + time * d.s) % 1;
+          var v = d.v + .03 * Math.sin(time * .35 + d.p);
+          if (v < .03 || v > .97) continue;
+          var k = .25 + u * .75;
+          var glow = Math.sin(u * Math.PI) * (.45 + .4 * Math.sin(time * .9 + d.p)) * power;
+          ctx.fillStyle = "rgba(226,218,255," + Math.max(0, glow) + ")";
+          ctx.beginPath();
+          ctx.arc((a[0] + (b[0] - a[0]) * v) * k, (a[1] + (b[1] - a[1]) * v) * k, d.r, 0, 6.28);
+          ctx.fill();
+        }
+        ctx.restore();
       }
-    }
+
+      function frame(now) {
+        raf = 0;
+        draw(now);
+        if (seen && !document.hidden && !still.matches) raf = requestAnimationFrame(frame);
+      }
+      function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+      new ResizeObserver(function () { resize(); wake(); }).observe(canvas);
+      new ResizeObserver(wake).observe(screenEl);
+      new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(canvas);
+      document.addEventListener("visibilitychange", wake);
+
+      return { wake: wake, flash: function () { flash = 1; wake(); } };
+    })();
+
+    // The lamp answers a tap on anything that adds the source.
+    Array.prototype.forEach.call(document.querySelectorAll(".app, .copy"), function (el) {
+      el.addEventListener("click", Light.flash);
+    });
+    // Text wraps differently once the fonts arrive, or at another width, or
+    // when the "didn't open" line appears.
+    Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (el) {
+      new ResizeObserver(fitScreen).observe(el);
+    });
+    pick(location.hash === "#tvos" ? "tvos" : "ios");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { screenEl.classList.remove("still"); });
+    });
 
     Promise.all(PLATFORMS.map(function (p) {
       return fetch(p.json, { cache: "no-cache" }).then(function (r) { return r.json(); })
