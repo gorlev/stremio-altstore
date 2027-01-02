@@ -203,7 +203,7 @@
       "caption": "Added theme support.",
       "tintColor": "7055D9",
       "date": "2026-12-25",
-      "notify": true,
+      "notify": false,
       "appID": "com.stremio.pal",
       "imageURL": "https://gorlev.github.io/stremio-altstore/stremio-icon-512.png"
     },
